@@ -3,9 +3,10 @@
     <string name="nav_audit">Audit Web</string>
     <string name="nav_recon">Recon DNS</string>
     <string name="nav_crypto">Lab Kripto</string>
+    <string name="nav_academy">Akademi</string>
     <string name="nav_vault">Brankas</string>
     <string name="brand_header">QWER // TACTICAL SOC</string>
-    <string name="brand_subtitle">Konsol Operasi Keamanan Siber Berizin (OWASP • PTES)</string>
+    <string name="brand_subtitle">Konsol &amp; Akademi Keamanan Siber (SD–Kampus • OWASP)</string>
     <string name="roe_badge_authorized">ROE VERIFIED • OPERATIONAL</string>
     <string name="roe_badge_locked">OTORISASI ROE DIPERLUKAN</string>
     <string name="roe_dialog_title">Otorisasi Rules of Engagement (RoE)</string>

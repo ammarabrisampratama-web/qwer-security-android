@@ -18,6 +18,8 @@ class AuthorizationPreferences(private val context: Context) {
     private val keyRoeConfirmed = booleanPreferencesKey("roe_confirmed")
     private val keyLastTarget = stringPreferencesKey("last_target")
     private val keyCustomTargets = stringSetPreferencesKey("custom_targets")
+    private val keySolvedCtf = stringSetPreferencesKey("solved_ctf_ids")
+    private val keyCheckedHygiene = stringSetPreferencesKey("checked_hygiene_ids")
 
     val isRoeConfirmed: Flow<Boolean> = context.qwerDataStore.data.map { prefs ->
         prefs[keyRoeConfirmed] ?: false
@@ -29,6 +31,14 @@ class AuthorizationPreferences(private val context: Context) {
 
     val customTargets: Flow<List<String>> = context.qwerDataStore.data.map { prefs ->
         prefs[keyCustomTargets]?.sorted() ?: emptyList()
+    }
+
+    val solvedCtfIds: Flow<Set<String>> = context.qwerDataStore.data.map { prefs ->
+        prefs[keySolvedCtf] ?: emptySet()
+    }
+
+    val checkedHygieneIds: Flow<Set<String>> = context.qwerDataStore.data.map { prefs ->
+        prefs[keyCheckedHygiene] ?: emptySet()
     }
 
     suspend fun setRoeConfirmed(confirmed: Boolean) {
@@ -56,6 +66,20 @@ class AuthorizationPreferences(private val context: Context) {
         context.qwerDataStore.edit { prefs ->
             val current = prefs[keyCustomTargets] ?: emptySet()
             prefs[keyCustomTargets] = current - target.trim().lowercase()
+        }
+    }
+
+    suspend fun markCtfSolved(missionId: String) {
+        context.qwerDataStore.edit { prefs ->
+            val current = prefs[keySolvedCtf] ?: emptySet()
+            prefs[keySolvedCtf] = current + missionId
+        }
+    }
+
+    suspend fun toggleHygieneItem(itemId: String) {
+        context.qwerDataStore.edit { prefs ->
+            val current = prefs[keyCheckedHygiene] ?: emptySet()
+            prefs[keyCheckedHygiene] = if (itemId in current) current - itemId else current + itemId
         }
     }
 }

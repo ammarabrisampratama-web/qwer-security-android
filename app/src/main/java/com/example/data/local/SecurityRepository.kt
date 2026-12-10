@@ -1,14 +1,20 @@
 package com.example.data.local
 
+import com.example.data.academy.CyberAcademyEngine
 import com.example.data.crypto.CryptoSecurityLab
 import com.example.data.network.NetworkReconScanner
 import com.example.data.network.WebSecurityScanner
 import com.example.domain.model.ApiProbeResult
 import com.example.domain.model.CtSubdomainResult
+import com.example.domain.model.CtfMission
+import com.example.domain.model.CyberTerm
 import com.example.domain.model.DnsReconResult
+import com.example.domain.model.EducationLevel
+import com.example.domain.model.EducationModule
 import com.example.domain.model.HashOutput
 import com.example.domain.model.JwtAuditResult
 import com.example.domain.model.PasswordAuditResult
+import com.example.domain.model.PhishingAnalysisResult
 import com.example.domain.model.PortScanResult
 import com.example.domain.model.RdapDomainInfo
 import com.example.domain.model.Severity
@@ -22,6 +28,7 @@ class SecurityRepository(
     private val webScanner: WebSecurityScanner,
     private val reconScanner: NetworkReconScanner,
     private val cryptoLab: CryptoSecurityLab,
+    private val academyEngine: CyberAcademyEngine,
     private val auditReportDao: AuditReportDao,
     private val authPrefs: AuthorizationPreferences
 ) {
@@ -29,10 +36,14 @@ class SecurityRepository(
     val isRoeConfirmed: Flow<Boolean> = authPrefs.isRoeConfirmed
     val lastTarget: Flow<String> = authPrefs.lastTarget
     val customTargets: Flow<List<String>> = authPrefs.customTargets
+    val solvedCtfIds: Flow<Set<String>> = authPrefs.solvedCtfIds
+    val checkedHygieneIds: Flow<Set<String>> = authPrefs.checkedHygieneIds
 
     suspend fun confirmRoe(confirmed: Boolean) = authPrefs.setRoeConfirmed(confirmed)
     suspend fun addCustomTarget(target: String) = authPrefs.addCustomTarget(target)
     suspend fun removeCustomTarget(target: String) = authPrefs.removeCustomTarget(target)
+    suspend fun markCtfSolved(id: String) = authPrefs.markCtfSolved(id)
+    suspend fun toggleHygieneItem(id: String) = authPrefs.toggleHygieneItem(id)
 
     suspend fun runWebAudit(
         urlOrHost: String,
@@ -82,6 +93,14 @@ class SecurityRepository(
     fun decodeUrl(input: String): String = cryptoLab.decodeUrl(input)
     fun encodeHex(input: String): String = cryptoLab.encodeHex(input)
     fun decodeHex(input: String): String = cryptoLab.decodeHex(input)
+    fun rot13(input: String): String = cryptoLab.rot13(input)
+
+    fun analyzePhishingUrl(url: String): PhishingAnalysisResult = academyEngine.analyzePhishingUrl(url)
+    fun getCtfMissions(): List<CtfMission> = academyEngine.getCtfMissions()
+    fun getGlossaryTerms(): List<CyberTerm> = academyEngine.getGlossaryTerms()
+    fun getHygieneChecklist(): List<Pair<String, String>> = academyEngine.getHygieneChecklist()
+    fun getEducationModule(level: EducationLevel): EducationModule = academyEngine.getEducationModule(level)
+    fun rankForXp(xp: Int): String = academyEngine.rankForXp(xp)
 
     suspend fun saveWebAuditToVault(result: WebAuditResult) {
         val issuesCount = result.headerChecks.count { it.severity != Severity.PASS }

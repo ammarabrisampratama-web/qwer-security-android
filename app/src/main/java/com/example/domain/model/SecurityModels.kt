@@ -238,6 +238,53 @@ data class HashOutput(
     val hmacSha256: String?
 )
 
+data class PhishingIndicator(
+    val title: String,
+    val severity: Severity,
+    val detail: String
+)
+
+data class PhishingAnalysisResult(
+    val normalizedUrl: String,
+    val host: String,
+    val riskScore: Int,
+    val verdict: String,
+    val isSafeLikely: Boolean,
+    val indicators: List<PhishingIndicator>,
+    val advice: String
+)
+
+data class CtfMission(
+    val id: String,
+    val title: String,
+    val category: String,
+    val xpReward: Int,
+    val briefing: String,
+    val artifact: String,
+    val hint: String,
+    val expectedAnswer: String
+)
+
+data class CyberTerm(
+    val term: String,
+    val simpleMeaning: String,
+    val realWorldExample: String
+)
+
+enum class EducationLevel(val label: String, val badge: String) {
+    SD_MI("SD / MI", "Dasar Keamanan Anak"),
+    SMP("SMP", "Remaja & Sosmed Aman"),
+    SMA_SMK("SMA / SMK", "Etika Siber & CTF"),
+    KAMPUS("Kuliah / Kampus", "AppSec, OWASP & PTES")
+}
+
+data class EducationModule(
+    val level: EducationLevel,
+    val headline: String,
+    val points: List<String>,
+    val samplePhishingUrl: String
+)
+
 sealed interface ScanUiState<out T> {
     data object Idle : ScanUiState<Nothing>
     data object Loading : ScanUiState<Nothing>

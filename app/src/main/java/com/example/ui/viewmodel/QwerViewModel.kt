@@ -3,6 +3,7 @@ package com.example.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.academy.CyberAcademyEngine
 import com.example.data.crypto.CryptoSecurityLab
 import com.example.data.local.AuditReportEntity
 import com.example.data.local.AuthorizationPreferences
@@ -12,10 +13,15 @@ import com.example.data.network.NetworkReconScanner
 import com.example.data.network.WebSecurityScanner
 import com.example.domain.model.ApiProbeResult
 import com.example.domain.model.CtSubdomainResult
+import com.example.domain.model.CtfMission
+import com.example.domain.model.CyberTerm
 import com.example.domain.model.DnsReconResult
+import com.example.domain.model.EducationLevel
+import com.example.domain.model.EducationModule
 import com.example.domain.model.HashOutput
 import com.example.domain.model.JwtAuditResult
 import com.example.domain.model.PasswordAuditResult
+import com.example.domain.model.PhishingAnalysisResult
 import com.example.domain.model.PortScanResult
 import com.example.domain.model.RdapDomainInfo
 import com.example.domain.model.ScanUiState
@@ -26,11 +32,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 enum class CryptoSubTab { JWT, HASH, ENTROPY, CODEC }
-enum class CodecMode { BASE64, URL, HEX }
+enum class CodecMode { BASE64, URL, HEX, ROT13 }
 
 class QwerViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -38,6 +45,7 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         webScanner = WebSecurityScanner(),
         reconScanner = NetworkReconScanner(),
         cryptoLab = CryptoSecurityLab(),
+        academyEngine = CyberAcademyEngine(),
         auditReportDao = QwerDatabase.getInstance(application).auditReportDao(),
         authPrefs = AuthorizationPreferences(application)
     )
@@ -141,6 +149,46 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _codecOutput = MutableStateFlow("")
     val codecOutput: StateFlow<String> = _codecOutput.asStateFlow()
+
+    // Cyber Academy & Phishing Lab States
+    val ctfMissions: List<CtfMission> = repository.getCtfMissions()
+    val glossaryTerms: List<CyberTerm> = repository.getGlossaryTerms()
+    val hygieneChecklist: List<Pair<String, String>> = repository.getHygieneChecklist()
+
+    val solvedCtfIds: StateFlow<Set<String>> = repository.solvedCtfIds.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptySet()
+    )
+
+    val checkedHygieneIds: StateFlow<Set<String>> = repository.checkedHygieneIds.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptySet()
+    )
+
+    val academyXp: StateFlow<Int> = repository.solvedCtfIds.map { solved ->
+        ctfMissions.filter { it.id in solved }.sumOf { it.xpReward }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    private val _selectedEducationLevel = MutableStateFlow(EducationLevel.SMA_SMK)
+    val selectedEducationLevel: StateFlow<EducationLevel> = _selectedEducationLevel.asStateFlow()
+
+    val educationModule: StateFlow<EducationModule> = _selectedEducationLevel.map { level ->
+        repository.getEducationModule(level)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = repository.getEducationModule(EducationLevel.SMA_SMK)
+    )
+
+    private val _phishingUrlInput = MutableStateFlow("http://login-dana-gratis.xyz/verify?kuota=1")
+    val phishingUrlInput: StateFlow<String> = _phishingUrlInput.asStateFlow()
+
+    private val _phishingAnalysis = MutableStateFlow<PhishingAnalysisResult?>(
+        repository.analyzePhishingUrl("http://login-dana-gratis.xyz/verify?kuota=1")
+    )
+    val phishingAnalysis: StateFlow<PhishingAnalysisResult?> = _phishingAnalysis.asStateFlow()
 
     private val _snackbarEvents = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarEvents = _snackbarEvents.asSharedFlow()
@@ -439,6 +487,7 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
             CodecMode.BASE64 -> repository.encodeBase64(input)
             CodecMode.URL -> repository.encodeUrl(input)
             CodecMode.HEX -> repository.encodeHex(input)
+            CodecMode.ROT13 -> repository.rot13(input)
         }
     }
 
@@ -448,8 +497,53 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
             CodecMode.BASE64 -> repository.decodeBase64(input)
             CodecMode.URL -> repository.decodeUrl(input)
             CodecMode.HEX -> repository.decodeHex(input)
+            CodecMode.ROT13 -> repository.rot13(input)
         }
     }
+
+    fun updatePhishingUrlInput(value: String) {
+        _phishingUrlInput.value = value
+    }
+
+    fun runPhishingAnalysis(overrideUrl: String? = null) {
+        if (overrideUrl != null) {
+            _phishingUrlInput.value = overrideUrl
+        }
+        val url = _phishingUrlInput.value.trim()
+        if (url.isEmpty()) {
+            _snackbarEvents.tryEmit("Masukkan URL atau tautan yang ingin diinspeksi.")
+            return
+        }
+        val res = repository.analyzePhishingUrl(url)
+        _phishingAnalysis.value = res
+        appendTelemetry("[PHISH_GUARD] Analisis tautan ${res.host}: Risk=${res.riskScore}/100")
+    }
+
+    fun submitCtfAnswer(mission: CtfMission, rawAttempt: String) {
+        val attempt = rawAttempt.trim()
+        if (attempt.equals(mission.expectedAnswer, ignoreCase = true)) {
+            viewModelScope.launch {
+                repository.markCtfSolved(mission.id)
+                appendTelemetry("[CTF_CAPTURED] ${mission.title} selesai (+${mission.xpReward} XP)!")
+                _snackbarEvents.tryEmit("Flag Valid! +${mission.xpReward} XP ditambahkan.")
+            }
+        } else {
+            _snackbarEvents.tryEmit("Jawaban belum tepat — cek Petunjuk atau pakai Lab Kripto.")
+        }
+    }
+
+    fun toggleHygieneItem(itemId: String) {
+        viewModelScope.launch {
+            repository.toggleHygieneItem(itemId)
+        }
+    }
+
+    fun selectEducationLevel(level: EducationLevel) {
+        _selectedEducationLevel.value = level
+        appendTelemetry("[ACADEMY_LVL] Mode pembelajaran disetel ke ${level.label}.")
+    }
+
+    fun rankForXp(xp: Int): String = repository.rankForXp(xp)
 
     fun deleteVaultReport(id: Long) {
         viewModelScope.launch {

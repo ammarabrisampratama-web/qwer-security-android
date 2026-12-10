@@ -15,10 +15,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.FolderSpecial
 import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -43,6 +45,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -58,6 +61,7 @@ import com.example.ui.components.CyberMatrixGridBackground
 import com.example.ui.components.RoeAuthorizationDialog
 import com.example.ui.screens.AuditScreen
 import com.example.ui.screens.CryptoScreen
+import com.example.ui.screens.CyberAcademyScreen
 import com.example.ui.screens.ReconScreen
 import com.example.ui.screens.VaultScreen
 import com.example.ui.theme.CarbonElevated
@@ -71,6 +75,7 @@ import com.example.ui.viewmodel.QwerViewModel
 const val ROUTE_AUDIT = "audit"
 const val ROUTE_RECON = "recon"
 const val ROUTE_CRYPTO = "crypto"
+const val ROUTE_ACADEMY = "academy"
 const val ROUTE_VAULT = "vault"
 
 private data class NavDestinationItem(
@@ -102,6 +107,13 @@ private val navItems = listOf(
         selectedIcon = Icons.Filled.Key,
         unselectedIcon = Icons.Outlined.Key,
         testTag = "nav_tab_crypto"
+    ),
+    NavDestinationItem(
+        route = ROUTE_ACADEMY,
+        labelRes = R.string.nav_academy,
+        selectedIcon = Icons.Filled.School,
+        unselectedIcon = Icons.Outlined.School,
+        testTag = "nav_tab_academy"
     ),
     NavDestinationItem(
         route = ROUTE_VAULT,
@@ -150,6 +162,14 @@ fun QwerApp(
     val codecMode by viewModel.codecMode.collectAsStateWithLifecycle()
     val codecInput by viewModel.codecInput.collectAsStateWithLifecycle()
     val codecOutput by viewModel.codecOutput.collectAsStateWithLifecycle()
+
+    val selectedEducationLevel by viewModel.selectedEducationLevel.collectAsStateWithLifecycle()
+    val educationModule by viewModel.educationModule.collectAsStateWithLifecycle()
+    val phishingUrlInput by viewModel.phishingUrlInput.collectAsStateWithLifecycle()
+    val phishingAnalysis by viewModel.phishingAnalysis.collectAsStateWithLifecycle()
+    val solvedCtfIds by viewModel.solvedCtfIds.collectAsStateWithLifecycle()
+    val checkedHygieneIds by viewModel.checkedHygieneIds.collectAsStateWithLifecycle()
+    val academyXp by viewModel.academyXp.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.snackbarEvents.collect { msg ->
@@ -207,7 +227,15 @@ fun QwerApp(
                                         vaultCount = savedReports.size
                                     )
                                 },
-                                label = { Text(stringResource(item.labelRes)) },
+                                label = {
+                                    Text(
+                                        text = stringResource(item.labelRes),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = androidx.compose.material3.MaterialTheme.typography.labelSmall
+                                    )
+                                },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = CyberEmerald,
                                     selectedTextColor = CyberEmerald,
@@ -338,6 +366,27 @@ fun QwerApp(
                                 onCodecInputChanged = viewModel::updateCodecInput,
                                 onEncodeCodec = viewModel::encodeCodecInput,
                                 onDecodeCodec = viewModel::decodeCodecInput,
+                                onCopied = viewModel::notifyCopied
+                            )
+                        }
+                        composable(ROUTE_ACADEMY) {
+                            CyberAcademyScreen(
+                                selectedLevel = selectedEducationLevel,
+                                educationModule = educationModule,
+                                phishingUrlInput = phishingUrlInput,
+                                phishingAnalysis = phishingAnalysis,
+                                ctfMissions = viewModel.ctfMissions,
+                                solvedCtfIds = solvedCtfIds,
+                                academyXp = academyXp,
+                                rankTitle = viewModel.rankForXp(academyXp),
+                                glossaryTerms = viewModel.glossaryTerms,
+                                hygieneChecklist = viewModel.hygieneChecklist,
+                                checkedHygieneIds = checkedHygieneIds,
+                                onSelectLevel = viewModel::selectEducationLevel,
+                                onPhishingUrlChanged = viewModel::updatePhishingUrlInput,
+                                onRunPhishingCheck = viewModel::runPhishingAnalysis,
+                                onSubmitCtf = viewModel::submitCtfAnswer,
+                                onToggleHygiene = viewModel::toggleHygieneItem,
                                 onCopied = viewModel::notifyCopied
                             )
                         }

@@ -280,6 +280,16 @@ class CryptoSecurityLab {
         String(bytes, StandardCharsets.UTF_8)
     }.getOrElse { "Error: Input Hex tidak valid" }
 
+    fun rot13(input: String): String = buildString(input.length) {
+        for (ch in input) {
+            when (ch) {
+                in 'a'..'z' -> append((((ch - 'a') + 13) % 26 + 'a'.code).toChar())
+                in 'A'..'Z' -> append((((ch - 'A') + 13) % 26 + 'A'.code).toChar())
+                else -> append(ch)
+            }
+        }
+    }
+
     private fun decodeBase64Url(segment: String): String {
         val bytes = Base64.decode(segment, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
         return String(bytes, StandardCharsets.UTF_8)

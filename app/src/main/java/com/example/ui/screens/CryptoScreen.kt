@@ -354,7 +354,12 @@ fun CryptoScreen(
                             color = TextPrimary
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             CodecMode.entries.forEach { mode ->
                                 FilterChip(
                                     selected = codecMode == mode,

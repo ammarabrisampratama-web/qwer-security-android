@@ -52,4 +52,44 @@ class ExampleRobolectricTest {
         assertEquals(24, result.length)
         assertTrue(result.entropyBits > 80.0)
     }
+
+    @Test
+    fun `rot13 cipher decodes CTF flag accurately`() {
+        val lab = CryptoSecurityLab()
+        val encoded = "DJRE{EBG13_UNPXRE_RGVF}"
+        assertEquals("QWER{ROT13_HACKER_ETIS}", lab.rot13(encoded))
+    }
+
+    @Test
+    fun `phishing analyzer flags suspicious lookalike and safe domain`() {
+        val engine = com.example.data.academy.CyberAcademyEngine()
+        val risky = engine.analyzePhishingUrl("http://login-dana-gratis.xyz/verify?kuota=1")
+        assertTrue(risky.riskScore >= 55)
+        assertTrue(!risky.isSafeLikely)
+
+        val safe = engine.analyzePhishingUrl("https://qwer.dev")
+        assertTrue(safe.riskScore < 22)
+        assertTrue(safe.isSafeLikely)
+    }
+
+    @Test
+    fun `ctf missions list is populated with valid rank progression`() {
+        val engine = com.example.data.academy.CyberAcademyEngine()
+        val missions = engine.getCtfMissions()
+        assertEquals(5, missions.size)
+        assertEquals("CADET TRAINEE", engine.rankForXp(0))
+        assertEquals("CYBER SENTINEL", engine.rankForXp(500))
+    }
+
+    @Test
+    fun `education modules cover SD_MI through Kampus with sample URLs`() {
+        val engine = com.example.data.academy.CyberAcademyEngine()
+        com.example.domain.model.EducationLevel.entries.forEach { level ->
+            val mod = engine.getEducationModule(level)
+            assertEquals(level, mod.level)
+            assertTrue(mod.points.size >= 3)
+            val analysis = engine.analyzePhishingUrl(mod.samplePhishingUrl)
+            assertTrue(analysis.riskScore >= 22)
+        }
+    }
 }
