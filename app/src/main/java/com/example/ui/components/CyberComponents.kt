@@ -130,7 +130,7 @@ fun SecurityScoreRing(
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = (score / 100f).coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 850),
+        animationSpec = tween(durationMillis = 900),
         label = "score_ring"
     )
     val accent = when {
@@ -140,13 +140,21 @@ fun SecurityScoreRing(
     }
 
     Box(
-        modifier = modifier.size(106.dp),
+        modifier = modifier.size(112.dp),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.size(106.dp)) {
+        Canvas(modifier = Modifier.size(112.dp)) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(accent.copy(alpha = 0.22f), Color.Transparent),
+                    center = center,
+                    radius = size.minDimension / 2f
+                )
+            )
             val strokeWidth = 10.dp.toPx()
-            val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
-            val topLeft = Offset(strokeWidth / 2f, strokeWidth / 2f)
+            val inset = 4.dp.toPx()
+            val arcSize = Size(size.width - strokeWidth - inset * 2, size.height - strokeWidth - inset * 2)
+            val topLeft = Offset(strokeWidth / 2f + inset, strokeWidth / 2f + inset)
 
             drawArc(
                 color = CarbonElevated,
@@ -217,6 +225,14 @@ fun SecurityScoreMatrixView(
                 val center = Offset(size.width / 2f, size.height / 2f)
                 val maxRadius = size.minDimension / 2f * 0.86f
                 val count = axes.size
+
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(CyberEmerald.copy(alpha = 0.16f), Color.Transparent),
+                        center = center,
+                        radius = maxRadius * 1.15f
+                    )
+                )
 
                 // Web rings
                 listOf(0.33f, 0.66f, 1.0f).forEach { factor ->
@@ -484,18 +500,20 @@ fun RoeStatusPill(
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .background(color.copy(alpha = 0.16f))
-            .border(1.dp, color.copy(alpha = 0.55f), CircleShape)
+            .background(ObsidianVoid.copy(alpha = 0.78f))
+            .border(1.dp, color.copy(alpha = 0.65f), CircleShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .testTag("roe_status_pill"),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        PulsingTelemetryDot(color = color)
+        Spacer(modifier = Modifier.width(7.dp))
         Icon(
             imageVector = if (isAuthorized) Icons.Filled.VerifiedUser else Icons.Filled.Shield,
             contentDescription = "Status Otorisasi RoE",
             tint = color,
-            modifier = Modifier.size(16.dp)
+            modifier = Modifier.size(15.dp)
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(

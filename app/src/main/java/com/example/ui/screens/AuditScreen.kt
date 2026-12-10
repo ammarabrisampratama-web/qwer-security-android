@@ -77,10 +77,14 @@ import com.example.domain.model.Severity
 import com.example.domain.model.WebAuditResult
 import com.example.ui.components.CopyableMonoBlock
 import com.example.ui.components.CyberCard
+import com.example.ui.components.LiveTelemetryTerminal
+import com.example.ui.components.PulsingTelemetryDot
 import com.example.ui.components.RoeStatusPill
 import com.example.ui.components.SecurityScoreMatrixView
 import com.example.ui.components.SecurityScoreRing
 import com.example.ui.components.SeverityBadge
+import com.example.ui.components.StaggeredCyberReveal
+import com.example.ui.components.TacticalRadarSweep
 import com.example.ui.theme.CarbonBorder
 import com.example.ui.theme.CarbonElevated
 import com.example.ui.theme.CyberCyan
@@ -98,6 +102,7 @@ fun AuditScreen(
     customTargets: List<String>,
     isRoeConfirmed: Boolean,
     auditState: ScanUiState<WebAuditResult>,
+    telemetryLogs: List<String>,
     apiPath: String,
     apiMethod: String,
     apiProbeState: ScanUiState<ApiProbeResult>,
@@ -130,14 +135,30 @@ fun AuditScreen(
 
         item {
             CyberCard(highlightColor = CyberCyan.copy(alpha = 0.45f)) {
-                Text(
-                    text = "Target Audit Web Berizin",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "PTES Target Assessment Scope",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TextPrimary
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PulsingTelemetryDot(color = CyberEmerald)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "SOC ONLINE",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = CyberEmerald,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Inspeksi TLS X.509, WAF & Tech Stack, CORS preflight, header OWASP, serta API Endpoint Prober.",
+                    text = "Inspeksi TLS X.509, WAF & Tech Stack, CORS Preflight, header OWASP ASVS, serta API Endpoint Prober.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
@@ -292,29 +313,38 @@ fun AuditScreen(
             )
         }
 
+        item {
+            LiveTelemetryTerminal(
+                logs = telemetryLogs,
+                isScanning = auditState is ScanUiState.Loading || apiProbeState is ScanUiState.Loading
+            )
+        }
+
         when (auditState) {
             is ScanUiState.Idle -> {
                 item {
-                    CyberCard {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Filled.Security,
-                                contentDescription = "Siap Audit",
-                                tint = CyberCyan,
-                                modifier = Modifier.size(28.dp)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = "Konsol QWER Siap Beroperasi",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = TextPrimary
+                    StaggeredCyberReveal(index = 0) {
+                        CyberCard {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Filled.Security,
+                                    contentDescription = "Siap Audit",
+                                    tint = CyberCyan,
+                                    modifier = Modifier.size(28.dp)
                                 )
-                                Text(
-                                    text = "Masukkan domain kustom Anda atau pilih preset qwer.dev lalu tekan 'Jalankan Audit Web' untuk melihat Matriks Skor 5-Dimensi & Ringkasan Eksekutif.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
-                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = "Pipeline Diagnostik PTES/OWASP Siap",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = TextPrimary
+                                    )
+                                    Text(
+                                        text = "Tentukan target domain berizin atau pilih preset qwer.dev lalu jalankan audit untuk memicu Radar Telemetry & Matriks Skor 5-Dimensi.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = TextSecondary
+                                    )
+                                }
                             }
                         }
                     }
@@ -323,52 +353,37 @@ fun AuditScreen(
 
             is ScanUiState.Loading -> {
                 item {
-                    CyberCard(highlightColor = CyberEmerald) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 18.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            CircularProgressIndicator(color = CyberEmerald)
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                text = "Menganalisis TLS, WAF, CORS Preflight & Header OWASP…",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = TextPrimary
-                            )
-                            Text(
-                                text = "Menghitung Matriks Skor 5-Dimensi secara langsung",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary
-                            )
-                        }
-                    }
+                    TacticalRadarSweep(
+                        title = "Active Threat & Posture Telemetry (${targetInput.trim()})",
+                        subtitle = "Menginspeksi TLS X.509, WAF/Edge, CORS Preflight & header OWASP ASVS…"
+                    )
                 }
             }
 
             is ScanUiState.Error -> {
                 item {
-                    CyberCard(highlightColor = SeverityCritical) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Filled.Warning,
-                                contentDescription = "Error Audit",
-                                tint = SeverityCritical,
-                                modifier = Modifier.size(26.dp)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = "Audit Tidak Dapat Diselesaikan",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = SeverityCritical
+                    StaggeredCyberReveal(index = 0) {
+                        CyberCard(highlightColor = SeverityCritical) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Filled.Warning,
+                                    contentDescription = "Error Audit",
+                                    tint = SeverityCritical,
+                                    modifier = Modifier.size(26.dp)
                                 )
-                                Text(
-                                    text = auditState.message,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
-                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = "Audit Tidak Dapat Diselesaikan",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = SeverityCritical
+                                    )
+                                    Text(
+                                        text = auditState.message,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = TextSecondary
+                                    )
+                                }
                             }
                         }
                     }
@@ -378,51 +393,63 @@ fun AuditScreen(
             is ScanUiState.Success -> {
                 val result = auditState.data
                 item {
-                    ScoreOverviewCard(
-                        result = result,
-                        onSaveToVault = onSaveToVault,
-                        onShareReport = { onShareReport(result) }
-                    )
+                    StaggeredCyberReveal(index = 0) {
+                        ScoreOverviewCard(
+                            result = result,
+                            onSaveToVault = onSaveToVault,
+                            onShareReport = { onShareReport(result) }
+                        )
+                    }
                 }
 
                 item {
-                    SecurityScoreMatrixView(matrix = result.scoreMatrix)
+                    StaggeredCyberReveal(index = 1) {
+                        SecurityScoreMatrixView(matrix = result.scoreMatrix)
+                    }
                 }
 
                 item {
-                    ExecutiveSummaryCard(summary = result.executiveSummary)
+                    StaggeredCyberReveal(index = 2) {
+                        ExecutiveSummaryCard(summary = result.executiveSummary)
+                    }
                 }
 
                 item {
-                    WafTechCorsCard(
-                        wafInfo = result.wafInfo,
-                        techStack = result.techStack,
-                        corsAudit = result.corsAudit
-                    )
+                    StaggeredCyberReveal(index = 3) {
+                        WafTechCorsCard(
+                            wafInfo = result.wafInfo,
+                            techStack = result.techStack,
+                            corsAudit = result.corsAudit
+                        )
+                    }
                 }
 
                 result.tlsInfo?.let { tls ->
                     item {
-                        TlsCertificateCard(tls = tls, onCopied = onCopied)
+                        StaggeredCyberReveal(index = 4) {
+                            TlsCertificateCard(tls = tls, onCopied = onCopied)
+                        }
                     }
                 }
 
                 if (result.redirectChain.isNotEmpty()) {
                     item {
-                        CyberCard {
-                            Text(
-                                text = "Rantai Pengalihan (${result.redirectChain.size} Hop)",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = TextPrimary
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            result.redirectChain.forEachIndexed { idx, hop ->
+                        StaggeredCyberReveal(index = 5) {
+                            CyberCard {
                                 Text(
-                                    text = "${idx + 1}. [${hop.statusCode}] ${hop.url} → ${hop.location ?: "-"}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = CyberCyan,
-                                    modifier = Modifier.padding(vertical = 2.dp)
+                                    text = "Rantai Pengalihan (${result.redirectChain.size} Hop)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = TextPrimary
                                 )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                result.redirectChain.forEachIndexed { idx, hop ->
+                                    Text(
+                                        text = "${idx + 1}. [${hop.statusCode}] ${hop.url} → ${hop.location ?: "-"}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = CyberCyan,
+                                        modifier = Modifier.padding(vertical = 2.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -442,7 +469,9 @@ fun AuditScreen(
                 }
 
                 item {
-                    CookiesAndDisclosureCard(result = result)
+                    StaggeredCyberReveal(index = 6) {
+                        CookiesAndDisclosureCard(result = result)
+                    }
                 }
             }
         }

@@ -97,6 +97,15 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
     private val _portScanState = MutableStateFlow<ScanUiState<List<PortScanResult>>>(ScanUiState.Idle)
     val portScanState: StateFlow<ScanUiState<List<PortScanResult>>> = _portScanState.asStateFlow()
 
+    private val _telemetryLogs = MutableStateFlow(
+        listOf(
+            "[SYS_BOOT] QWER Tactical Cyber Console v2.4 siap.",
+            "[CRYPTO_CORE] SHA-256 / HMAC / CSPRNG & JWT Auditor aktif.",
+            "[ROE_GATE] Menunggu konfirmasi lingkup otorisasi resmi..."
+        )
+    )
+    val telemetryLogs: StateFlow<List<String>> = _telemetryLogs.asStateFlow()
+
     // Crypto Lab States
     private val _cryptoSubTab = MutableStateFlow(CryptoSubTab.JWT)
     val cryptoSubTab: StateFlow<CryptoSubTab> = _cryptoSubTab.asStateFlow()
@@ -136,6 +145,11 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
     private val _snackbarEvents = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarEvents = _snackbarEvents.asSharedFlow()
 
+    private fun appendTelemetry(line: String) {
+        val current = _telemetryLogs.value
+        _telemetryLogs.value = (current + line).takeLast(14)
+    }
+
     init {
         viewModelScope.launch {
             repository.lastTarget.collect { saved ->
@@ -164,6 +178,7 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             repository.addCustomTarget(cleaned)
+            appendTelemetry("[SCOPE_ADD] Target berizin '$cleaned' ditambahkan ke profil.")
             _snackbarEvents.tryEmit("Domain kustom '$cleaned' disimpan ke preset.")
         }
     }
@@ -199,12 +214,13 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repository.confirmRoe(true)
             _showRoeDialog.value = false
+            appendTelemetry("[ROE_VERIFIED] Otorisasi tertulis dikonfirmasi oleh operator.")
             val action = pendingAuthorizedAction
             pendingAuthorizedAction = null
             if (action != null) {
                 action()
             } else {
-                _snackbarEvents.tryEmit("Lingkup berizin aktif. Siap melakukan audit.")
+                _snackbarEvents.tryEmit("Lingkup berizin aktif. Siap melakukan operasi.")
             }
         }
     }
@@ -212,6 +228,7 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
     fun revokeRoeAuthorization() {
         viewModelScope.launch {
             repository.confirmRoe(false)
+            appendTelemetry("[ROE_REVOKED] Lingkup otorisasi dinonaktifkan.")
             _snackbarEvents.tryEmit("Konfirmasi izin dicabut.")
         }
     }
@@ -236,12 +253,14 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         }
         requireAuthorized {
             viewModelScope.launch {
+                _telemetryLogs.value = emptyList()
                 _webAuditState.value = ScanUiState.Loading
                 val cleanHost = target.removePrefix("https://").removePrefix("http://").substringBefore("/")
                 _reconDomainInput.value = cleanHost
-                repository.runWebAudit(target)
+                repository.runWebAudit(target, onTelemetry = ::appendTelemetry)
                     .onSuccess { audit -> _webAuditState.value = ScanUiState.Success(audit) }
                     .onFailure { err ->
+                        appendTelemetry("[AUDIT_FAIL] ${err.message ?: "Koneksi gagal"}")
                         _webAuditState.value = ScanUiState.Error(
                             err.message ?: "Gagal menghubungi target. Periksa domain dan koneksi internet."
                         )
@@ -257,9 +276,14 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         requireAuthorized {
             viewModelScope.launch {
                 _apiProbeState.value = ScanUiState.Loading
-                repository.probeApiEndpoint(base, path, method)
-                    .onSuccess { _apiProbeState.value = ScanUiState.Success(it) }
+                appendTelemetry("[API_PROBE] $method $base$path ...")
+                repository.probeApiEndpoint(base, path, method, onTelemetry = ::appendTelemetry)
+                    .onSuccess {
+                        appendTelemetry("[API_RESP] HTTP ${it.statusCode} (${it.latencyMs}ms)")
+                        _apiProbeState.value = ScanUiState.Success(it)
+                    }
                     .onFailure { err ->
+                        appendTelemetry("[API_ERR] ${err.message}")
                         _apiProbeState.value = ScanUiState.Error(
                             err.message ?: "Gagal menguji endpoint API."
                         )
@@ -272,6 +296,7 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         val current = (_webAuditState.value as? ScanUiState.Success)?.data ?: return
         viewModelScope.launch {
             repository.saveWebAuditToVault(current)
+            appendTelemetry("[VAULT_SYNC] Laporan ${current.host} diarsipkan ke SQLite Room.")
             _snackbarEvents.tryEmit("Ringkasan eksekutif ${current.host} disimpan ke Brankas.")
         }
     }
@@ -287,9 +312,10 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         requireAuthorized {
             viewModelScope.launch {
                 _dnsReconState.value = ScanUiState.Loading
-                repository.runDnsRecon(domain)
+                repository.runDnsRecon(domain, onTelemetry = ::appendTelemetry)
                     .onSuccess { _dnsReconState.value = ScanUiState.Success(it) }
                     .onFailure {
+                        appendTelemetry("[DOH_ERR] ${it.message}")
                         _dnsReconState.value = ScanUiState.Error(
                             it.message ?: "Gagal melakukan resolusi DoH."
                         )
@@ -303,9 +329,13 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         requireAuthorized {
             viewModelScope.launch {
                 _ctSubdomainState.value = ScanUiState.Loading
-                repository.discoverCtSubdomains(domain)
-                    .onSuccess { _ctSubdomainState.value = ScanUiState.Success(it) }
+                repository.discoverCtSubdomains(domain, onTelemetry = ::appendTelemetry)
+                    .onSuccess {
+                        appendTelemetry("[CT_DONE] ${it.subdomains.size} subdomain unik ditemukan.")
+                        _ctSubdomainState.value = ScanUiState.Success(it)
+                    }
                     .onFailure {
+                        appendTelemetry("[CT_ERR] ${it.message}")
                         _ctSubdomainState.value = ScanUiState.Error(
                             it.message ?: "Gagal mengambil data Certificate Transparency."
                         )
@@ -319,9 +349,14 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         requireAuthorized {
             viewModelScope.launch {
                 _rdapState.value = ScanUiState.Loading
+                appendTelemetry("[RDAP_QUERY] Mengambil registrasi IANA RDAP untuk $domain...")
                 repository.lookupRdapDomain(domain)
-                    .onSuccess { _rdapState.value = ScanUiState.Success(it) }
+                    .onSuccess {
+                        appendTelemetry("[RDAP_DONE] Registrar: ${it.registrar} | DNSSEC=${it.dnssecSigned}")
+                        _rdapState.value = ScanUiState.Success(it)
+                    }
                     .onFailure {
+                        appendTelemetry("[RDAP_ERR] ${it.message}")
                         _rdapState.value = ScanUiState.Error(
                             it.message ?: "Gagal mengambil data RDAP domain."
                         )
@@ -335,9 +370,15 @@ class QwerViewModel(application: Application) : AndroidViewModel(application) {
         requireAuthorized {
             viewModelScope.launch {
                 _portScanState.value = ScanUiState.Loading
+                appendTelemetry("[TCP_PROBE] Memindai 11 port layanan terstandarisasi pada $domain...")
                 repository.runPortProbe(domain)
-                    .onSuccess { _portScanState.value = ScanUiState.Success(it) }
+                    .onSuccess { ports ->
+                        val open = ports.count { it.isOpen }
+                        appendTelemetry("[TCP_DONE] $open/${ports.size} port merespons koneksi TCP.")
+                        _portScanState.value = ScanUiState.Success(ports)
+                    }
                     .onFailure {
+                        appendTelemetry("[TCP_ERR] ${it.message}")
                         _portScanState.value = ScanUiState.Error(
                             it.message ?: "Gagal melakukan probe port TCP."
                         )

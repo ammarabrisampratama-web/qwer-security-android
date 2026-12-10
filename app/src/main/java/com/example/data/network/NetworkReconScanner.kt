@@ -54,9 +54,13 @@ class NetworkReconScanner {
 
     private val dohAdapter = moshi.adapter(DohResponse::class.java)
 
-    suspend fun resolveDnsAndAudit(rawDomain: String): Result<DnsReconResult> = withContext(Dispatchers.IO) {
+    suspend fun resolveDnsAndAudit(
+        rawDomain: String,
+        onTelemetry: (String) -> Unit = {}
+    ): Result<DnsReconResult> = withContext(Dispatchers.IO) {
         runCatching {
             val domain = sanitizeDomain(rawDomain)
+            onTelemetry("[DOH_INIT] Mengirim kueri paralel Cloudflare DoH untuk $domain (A, AAAA, MX, NS, TXT, CAA)...")
             val startNanos = System.nanoTime()
             val types = listOf("A", "AAAA", "MX", "NS", "TXT", "CAA")
 
@@ -66,6 +70,7 @@ class NetworkReconScanner {
                 }.awaitAll().flatten()
             }
 
+            onTelemetry("[EMAIL_SEC] Memeriksa kebijakan anti-spoofing _dmarc.$domain & SPF...")
             val dmarcRecords = queryDoh("_dmarc.$domain", "TXT")
             val allRecords = (mainRecords + dmarcRecords).distinct()
 
@@ -106,6 +111,7 @@ class NetworkReconScanner {
             }
 
             val elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos)
+            onTelemetry("[DOH_DONE] ${allRecords.size} record DNS diselesaikan dalam ${elapsedMs}ms")
             DnsReconResult(
                 domain = domain,
                 records = allRecords,
@@ -123,9 +129,13 @@ class NetworkReconScanner {
         }
     }
 
-    suspend fun discoverCtSubdomains(rawDomain: String): Result<CtSubdomainResult> = withContext(Dispatchers.IO) {
+    suspend fun discoverCtSubdomains(
+        rawDomain: String,
+        onTelemetry: (String) -> Unit = {}
+    ): Result<CtSubdomainResult> = withContext(Dispatchers.IO) {
         runCatching {
             val domain = rootDomain(sanitizeDomain(rawDomain))
+            onTelemetry("[CT_LOG] Menghubungi log Certificate Transparency (crt.sh) untuk *.$domain...")
             val startNanos = System.nanoTime()
             val url = "https://crt.sh/?q=%25.$domain&output=json"
             val request = Request.Builder()

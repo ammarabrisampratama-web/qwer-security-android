@@ -50,6 +50,7 @@ import com.example.R
 import com.example.data.local.AuditReportEntity
 import com.example.ui.components.CyberCard
 import com.example.ui.components.ScoreTrendChart
+import com.example.ui.components.StaggeredCyberReveal
 import com.example.ui.theme.CyberCyan
 import com.example.ui.theme.CyberEmerald
 import com.example.ui.theme.ObsidianVoid
@@ -156,17 +157,21 @@ fun VaultScreen(
 
         if (trendPoints.size >= 2) {
             item {
-                ScoreTrendChart(points = trendPoints)
+                StaggeredCyberReveal(index = 0) {
+                    ScoreTrendChart(points = trendPoints)
+                }
             }
         }
 
         items(reports, key = { it.id }) { report ->
-            VaultReportCard(
-                report = report,
-                onDelete = { onDeleteReport(report.id) },
-                onShare = { onShareMarkdown(report.detailedMarkdown) },
-                onCopied = onCopied
-            )
+            StaggeredCyberReveal(index = 1) {
+                VaultReportCard(
+                    report = report,
+                    onDelete = { onDeleteReport(report.id) },
+                    onShare = { onShareMarkdown(report.detailedMarkdown) },
+                    onCopied = onCopied
+                )
+            }
         }
     }
 }

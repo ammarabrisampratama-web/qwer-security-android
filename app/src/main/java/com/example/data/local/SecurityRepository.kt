@@ -34,20 +34,32 @@ class SecurityRepository(
     suspend fun addCustomTarget(target: String) = authPrefs.addCustomTarget(target)
     suspend fun removeCustomTarget(target: String) = authPrefs.removeCustomTarget(target)
 
-    suspend fun runWebAudit(urlOrHost: String): Result<WebAuditResult> {
+    suspend fun runWebAudit(
+        urlOrHost: String,
+        onTelemetry: (String) -> Unit = {}
+    ): Result<WebAuditResult> {
         authPrefs.setLastTarget(urlOrHost.trim())
-        return webScanner.auditTarget(urlOrHost)
+        return webScanner.auditTarget(urlOrHost, onTelemetry)
     }
 
-    suspend fun probeApiEndpoint(baseTarget: String, path: String, method: String): Result<ApiProbeResult> {
-        return webScanner.probeApiEndpoint(baseTarget, path, method)
+    suspend fun probeApiEndpoint(
+        baseTarget: String,
+        path: String,
+        method: String,
+        onTelemetry: (String) -> Unit = {}
+    ): Result<ApiProbeResult> {
+        return webScanner.probeApiEndpoint(baseTarget, path, method, onTelemetry)
     }
 
-    suspend fun runDnsRecon(domainOrUrl: String): Result<DnsReconResult> =
-        reconScanner.resolveDnsAndAudit(domainOrUrl)
+    suspend fun runDnsRecon(
+        domainOrUrl: String,
+        onTelemetry: (String) -> Unit = {}
+    ): Result<DnsReconResult> = reconScanner.resolveDnsAndAudit(domainOrUrl, onTelemetry)
 
-    suspend fun discoverCtSubdomains(domainOrUrl: String): Result<CtSubdomainResult> =
-        reconScanner.discoverCtSubdomains(domainOrUrl)
+    suspend fun discoverCtSubdomains(
+        domainOrUrl: String,
+        onTelemetry: (String) -> Unit = {}
+    ): Result<CtSubdomainResult> = reconScanner.discoverCtSubdomains(domainOrUrl, onTelemetry)
 
     suspend fun lookupRdapDomain(domainOrUrl: String): Result<RdapDomainInfo> =
         reconScanner.lookupRdapDomain(domainOrUrl)

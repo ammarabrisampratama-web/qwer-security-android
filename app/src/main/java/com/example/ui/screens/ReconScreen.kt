@@ -54,7 +54,11 @@ import com.example.domain.model.RdapDomainInfo
 import com.example.domain.model.ScanUiState
 import com.example.domain.model.Severity
 import com.example.ui.components.CyberCard
+import com.example.ui.components.LiveTelemetryTerminal
+import com.example.ui.components.PulsingTelemetryDot
 import com.example.ui.components.SeverityBadge
+import com.example.ui.components.StaggeredCyberReveal
+import com.example.ui.components.TacticalRadarSweep
 import com.example.ui.theme.CarbonBorder
 import com.example.ui.theme.CarbonElevated
 import com.example.ui.theme.CyberCyan
@@ -74,6 +78,7 @@ fun ReconScreen(
     ctState: ScanUiState<CtSubdomainResult>,
     rdapState: ScanUiState<RdapDomainInfo>,
     portState: ScanUiState<List<PortScanResult>>,
+    telemetryLogs: List<String>,
     onDomainChanged: (String) -> Unit,
     onRunDnsRecon: () -> Unit,
     onRunCtDiscovery: () -> Unit,
@@ -84,6 +89,10 @@ fun ReconScreen(
     modifier: Modifier = Modifier
 ) {
     val clipboard = LocalClipboardManager.current
+    val isAnyReconLoading = dnsState is ScanUiState.Loading ||
+        ctState is ScanUiState.Loading ||
+        rdapState is ScanUiState.Loading ||
+        portState is ScanUiState.Loading
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -92,14 +101,21 @@ fun ReconScreen(
     ) {
         item {
             CyberCard(highlightColor = CyberCyan.copy(alpha = 0.45f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Dns, contentDescription = null, tint = CyberCyan)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Recon DNS, CT-Log Subdomain & RDAP",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Dns, contentDescription = null, tint = CyberCyan)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "PTES Attack Surface Recon",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary
+                        )
+                    }
+                    PulsingTelemetryDot(color = if (isAnyReconLoading) CyberEmerald else CyberCyan)
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
@@ -214,6 +230,22 @@ fun ReconScreen(
             }
         }
 
+        if (isAnyReconLoading) {
+            item {
+                TacticalRadarSweep(
+                    title = "Active Recon & Enumeration (${domainInput.trim()})",
+                    subtitle = "Menjalankan DoH, Certificate Transparency, RDAP & Probe Port TCP…"
+                )
+            }
+        }
+
+        item {
+            LiveTelemetryTerminal(
+                logs = telemetryLogs,
+                isScanning = isAnyReconLoading
+            )
+        }
+
         when (rdapState) {
             is ScanUiState.Error -> {
                 item {
@@ -225,7 +257,8 @@ fun ReconScreen(
             is ScanUiState.Success -> {
                 val rdap = rdapState.data
                 item {
-                    CyberCard(highlightColor = CyberCyan.copy(alpha = 0.45f)) {
+                    StaggeredCyberReveal(index = 0) {
+                        CyberCard(highlightColor = CyberCyan.copy(alpha = 0.45f)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -270,6 +303,7 @@ fun ReconScreen(
                             )
                         }
                     }
+                    }
                 }
             }
             else -> Unit
@@ -286,7 +320,8 @@ fun ReconScreen(
             is ScanUiState.Success -> {
                 val ct = ctState.data
                 item {
-                    CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.45f)) {
+                    StaggeredCyberReveal(index = 1) {
+                        CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.45f)) {
                         Text(
                             text = "Subdomain CT-Log (${ct.subdomains.size} unik dari ${ct.totalCertEntries} sertifikat)",
                             style = MaterialTheme.typography.titleMedium,
@@ -326,6 +361,7 @@ fun ReconScreen(
                             }
                         }
                     }
+                    }
                 }
             }
             else -> Unit
@@ -347,7 +383,8 @@ fun ReconScreen(
             is ScanUiState.Success -> {
                 val recon = dnsState.data
                 item {
-                    CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.45f)) {
+                    StaggeredCyberReveal(index = 2) {
+                        CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.45f)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -393,6 +430,7 @@ fun ReconScreen(
                                 modifier = Modifier.padding(vertical = 2.dp)
                             )
                         }
+                    }
                     }
                 }
 

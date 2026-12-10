@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Qwer — Konsol Keamanan Siber Berizin</title>
+  <title>QWER // Tactical SOC — Konsol Keamanan Siber Berizin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #070B12;
@@ -31,55 +31,208 @@
         var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 84px;
+      padding-bottom: 90px;
       min-height: 100vh;
+      overflow-x: hidden;
     }
     h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .app-shell { max-width: 780px; margin: 0 auto; padding: 14px 16px 28px; }
+
+    /* Animated Cyber Matrix Grid Canvas */
+    #cyberMatrixCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.9;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+    }
+
+    /* Keyframe Animations */
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.95; box-shadow: 0 0 0 0 rgba(0,229,163,0.6); }
+      50% { transform: scale(1.2); opacity: 0.45; box-shadow: 0 0 10px 3px rgba(0,229,163,0.25); }
+    }
+    @keyframes pulseAmber {
+      0%, 100% { transform: scale(1); opacity: 0.95; box-shadow: 0 0 0 0 rgba(245,158,11,0.55); }
+      50% { transform: scale(1.2); opacity: 0.45; box-shadow: 0 0 10px 3px rgba(245,158,11,0.2); }
+    }
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @keyframes cyberReveal {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes scanHero {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(240%); }
+    }
+
+    .stagger-card {
+      opacity: 0;
+      animation: cyberReveal 0.42s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+      animation-delay: calc(var(--stagger, 0) * 65ms);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .pulse-dot.emerald { background: var(--emerald); animation: pulseDot 1.5s ease-in-out infinite; }
+    .pulse-dot.cyan { background: var(--cyan); animation: pulseDot 1.8s ease-in-out infinite; }
+    .pulse-dot.amber { background: var(--amber); animation: pulseAmber 1.4s ease-in-out infinite; }
 
     /* Hero Banner */
     .hero-banner {
       position: relative;
       border-radius: 22px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(56, 189, 248, 0.3);
       padding: 18px;
-      min-height: 158px;
+      min-height: 168px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
       background:
-        linear-gradient(180deg, rgba(7,11,18,0.45) 0%, rgba(7,11,18,0.95) 100%),
-        repeating-linear-gradient(90deg, rgba(0,229,163,0.05) 0 1px, transparent 1px 28px),
-        repeating-linear-gradient(0deg, rgba(56,189,248,0.05) 0 1px, transparent 1px 28px),
-        linear-gradient(135deg, #0B192C 0%, #070B12 100%);
+        linear-gradient(180deg, rgba(7,11,18,0.42) 0%, rgba(7,11,18,0.94) 100%),
+        repeating-linear-gradient(90deg, rgba(0,229,163,0.06) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(0deg, rgba(56,189,248,0.06) 0 1px, transparent 1px 28px),
+        linear-gradient(135deg, #0D1F36 0%, #070B12 100%);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(56, 189, 248, 0.14);
       margin-bottom: 14px;
     }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0; height: 64px;
+      background: linear-gradient(180deg, transparent, rgba(0,229,163,0.09), transparent);
+      animation: scanHero 5.5s linear infinite;
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 1;
+    }
+    .soc-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(7, 11, 18, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
     .roe-pill {
-      display: inline-flex; align-items: center; gap: 7px; align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 8px;
       padding: 7px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
       font-family: 'JetBrains Mono', monospace; cursor: pointer; border: 1px solid;
+      background: rgba(7, 11, 18, 0.8);
       transition: all .2s ease;
     }
-    .roe-pill.locked { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.55); }
-    .roe-pill.active { background: rgba(0,229,163,0.16); color: var(--emerald); border-color: rgba(0,229,163,0.55); }
-    .hero-title { font-size: 24px; font-weight: 700; color: var(--text); }
-    .hero-sub { font-size: 12.5px; color: var(--cyan); }
+    .roe-pill.locked { color: var(--amber); border-color: rgba(245,158,11,0.55); }
+    .roe-pill.active { color: var(--emerald); border-color: rgba(0,229,163,0.6); box-shadow: 0 0 16px rgba(0,229,163,0.16); }
+    .hero-title { font-size: 25px; font-weight: 700; color: var(--text); letter-spacing: 0.01em; z-index: 1; }
+    .hero-sub { font-size: 12.5px; color: var(--cyan); z-index: 1; }
 
     /* Cards & Inputs */
     .card {
-      background: var(--surface);
-      border: 1px solid rgba(34, 49, 74, 0.75);
+      background: rgba(13, 20, 32, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(34, 49, 74, 0.78);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
     }
-    .card.highlight-emerald { border-color: rgba(0,229,163,0.45); }
-    .card.highlight-cyan { border-color: rgba(56,189,248,0.45); }
+    .card.highlight-emerald { border-color: rgba(0,229,163,0.48); box-shadow: 0 0 22px rgba(0,229,163,0.08); }
+    .card.highlight-cyan { border-color: rgba(56,189,248,0.45); box-shadow: 0 0 20px rgba(56,189,248,0.06); }
     .card.highlight-crimson { border-color: rgba(255,77,109,0.65); }
-    .card-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .card-desc { font-size: 13px; color: var(--secondary); margin-bottom: 12px; }
+    .card-title { font-size: 15.5px; font-weight: 600; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-desc { font-size: 12.8px; color: var(--secondary); margin-bottom: 12px; }
+
+    /* Telemetry Terminal */
+    .telemetry-box {
+      background: rgba(5, 9, 15, 0.95);
+      border: 1px solid rgba(34, 49, 74, 0.9);
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-bottom: 14px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .telemetry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .telemetry-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      line-height: 1.45;
+      max-height: 148px;
+      overflow-y: auto;
+    }
+    .t-line { color: rgba(241, 245, 249, 0.88); word-break: break-word; }
+    .t-line.ok { color: var(--emerald); }
+    .t-line.warn { color: var(--amber); }
+    .t-line.err { color: var(--crimson); }
+    .t-line.info { color: var(--cyan); }
+    .t-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 12px;
+      background: var(--emerald);
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blinkCursor 0.9s infinite;
+    }
+
+    /* Radar Sweep Loading Card */
+    .radar-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+    }
+    .radar-svg-wrap {
+      width: 88px;
+      height: 88px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .radar-arm {
+      transform-origin: 44px 44px;
+      animation: radarSpin 1.85s linear infinite;
+    }
 
     .input-row { display: flex; gap: 8px; align-items: center; }
     input, textarea, select {
@@ -87,7 +240,7 @@
       border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px;
       font-family: 'JetBrains Mono', monospace; font-size: 13px; outline: none;
     }
-    input:focus, textarea:focus { border-color: var(--emerald); }
+    input:focus, textarea:focus { border-color: var(--emerald); box-shadow: 0 0 0 2px rgba(0,229,163,0.14); }
 
     .chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 12px; scrollbar-width: none; }
     .chips-scroll::-webkit-scrollbar { display: none; }
@@ -95,9 +248,9 @@
       flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
       background: var(--elevated); color: var(--secondary); border: 1px solid var(--border);
       border-radius: 10px; padding: 6px 11px; font-size: 12px; font-family: 'JetBrains Mono', monospace;
-      cursor: pointer;
+      cursor: pointer; transition: all .15s ease;
     }
-    .chip.selected { background: rgba(0,229,163,0.18); color: var(--emerald); border-color: rgba(0,229,163,0.5); }
+    .chip.selected { background: rgba(0,229,163,0.18); color: var(--emerald); border-color: rgba(0,229,163,0.55); }
     .chip.custom { color: var(--cyan); }
     .chip .del-x { opacity: 0.7; font-weight: 700; margin-left: 2px; }
 
@@ -105,11 +258,11 @@
     .btn {
       flex: 1; min-height: 46px; border-radius: 12px; border: none; font-weight: 700;
       font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 14px; transition: opacity .15s ease, transform .1s ease;
+      padding: 10px 14px; transition: opacity .15s ease, transform .1s ease, box-shadow .2s ease;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-emerald { background: var(--emerald); color: var(--bg); }
-    .btn-cyan { background: var(--cyan); color: var(--bg); }
+    .btn-emerald { background: var(--emerald); color: var(--bg); box-shadow: 0 4px 18px rgba(0,229,163,0.22); }
+    .btn-cyan { background: var(--cyan); color: var(--bg); box-shadow: 0 4px 16px rgba(56,189,248,0.2); }
     .btn-elevated { background: var(--elevated); color: var(--emerald); border: 1px solid var(--border); }
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
     .btn-icon { flex: 0 0 46px; width: 46px; height: 46px; padding: 0; background: var(--elevated); color: var(--emerald); border: 1px solid var(--border); }
@@ -136,11 +289,11 @@
     .matrix-bars { flex: 1; min-width: 210px; display: flex; flex-direction: column; gap: 9px; }
     .bar-head { display: flex; justify-content: space-between; font-size: 11.5px; font-family: 'JetBrains Mono', monospace; margin-bottom: 3px; }
     .bar-track { height: 6px; background: var(--elevated); border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; transition: width .5s ease; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width .7s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
     /* Mono Code Block */
     .mono-block {
-      background: var(--bg); border: 1px solid rgba(34,49,74,0.7); border-radius: 12px;
+      background: var(--bg); border: 1px solid rgba(34,49,74,0.75); border-radius: 12px;
       padding: 10px 12px; margin-top: 8px;
     }
     .mono-block-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
@@ -158,7 +311,7 @@
     /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      background: rgba(13, 20, 32, 0.96); backdrop-filter: blur(12px);
+      background: rgba(13, 20, 32, 0.94); backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: flex; justify-content: center;
     }
@@ -174,7 +327,7 @@
     .nav-pill {
       padding: 3px 14px; border-radius: 999px; font-size: 16px; line-height: 1.2;
     }
-    .nav-item.active .nav-pill { background: var(--elevated); }
+    .nav-item.active .nav-pill { background: var(--elevated); box-shadow: 0 0 12px rgba(0,229,163,0.18); }
     .vault-count {
       position: absolute; top: 6px; right: calc(50% - 22px);
       background: var(--emerald); color: var(--bg); font-size: 10px; font-weight: 700;
@@ -186,17 +339,17 @@
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(4, 7, 12, 0.8); backdrop-filter: blur(4px);
+      position: fixed; inset: 0; background: rgba(4, 7, 12, 0.82); backdrop-filter: blur(5px);
       display: none; place-items: center; padding: 20px; z-index: 100;
     }
     .modal-backdrop.open { display: grid; }
     .modal-box {
       max-width: 440px; width: 100%; background: var(--surface); border: 1px solid var(--emerald);
-      border-radius: 20px; padding: 22px;
+      border-radius: 20px; padding: 22px; box-shadow: 0 0 40px rgba(0,229,163,0.15);
     }
 
     .toast {
-      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
       background: var(--elevated); color: var(--emerald); border: 1px solid var(--emerald);
       padding: 9px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
       display: none; z-index: 120; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
@@ -213,36 +366,47 @@
   </style>
 </head>
 <body>
+  <canvas id="cyberMatrixCanvas"></canvas>
+
   <div class="app-shell">
     <!-- TAB 1: AUDIT WEB -->
     <section id="page-audit" class="tab-page active">
       <div class="hero-banner">
-        <button id="roePill" class="roe-pill locked" onclick="openRoeModal()">
-          <span id="roePillText">KONFIRMASI IZIN DIPERLUKAN</span>
-        </button>
+        <div class="hero-top">
+          <button id="roePill" class="roe-pill locked" onclick="openRoeModal()">
+            <span id="roeDot" class="pulse-dot amber"></span>
+            <span id="roePillText">OTORISASI ROE DIPERLUKAN</span>
+          </button>
+          <span class="soc-tag">OWASP • PTES v2.4</span>
+        </div>
         <div>
-          <div class="hero-title">QWER // Cyber Defense</div>
-          <div class="hero-sub">Konsol Audit Keamanan Berizin Tingkat Lanjut</div>
+          <div class="hero-title">QWER // TACTICAL SOC</div>
+          <div class="hero-sub">Konsol Operasi Keamanan Siber Berizin &amp; Diagnostik Real-Time</div>
         </div>
       </div>
 
       <div class="card highlight-cyan">
-        <div class="card-title">Target Audit Web Berizin</div>
-        <div class="card-desc">Inspeksi DNS/CAA, RDAP kepemilikan, uji CORS &amp; keterjangkauan HTTP, Ringkasan Eksekutif, serta API Endpoint Prober.</div>
+        <div class="card-title">
+          <span>PTES Target Assessment Scope</span>
+          <span class="mono" style="font-size:10.5px;color:var(--emerald);display:inline-flex;align-items:center;gap:6px;">
+            <span class="pulse-dot emerald"></span> SOC ONLINE
+          </span>
+        </div>
+        <div class="card-desc">Inspeksi DoH/CAA, DNSSEC RDAP, uji CORS Preflight, Matriks Skor 5-Dimensi, serta API Endpoint Prober.</div>
         <div class="input-row">
           <input id="auditTargetInput" type="text" value="qwer.dev" placeholder="Target URL / Domain Web (cth: qwer.dev)" />
           <button class="btn btn-icon" title="Simpan Domain Kustom" onclick="saveCustomPreset()">+</button>
         </div>
         <div id="presetChips" class="chips-scroll"></div>
         <button id="runAuditBtn" class="btn btn-emerald" style="width:100%;" onclick="runWebAudit()">
-          Jalankan Audit Web
+          Eksekusi Audit Keamanan
         </button>
       </div>
 
       <!-- API Endpoint Prober -->
       <div class="card highlight-cyan">
         <div class="card-title">Inspektor Endpoint API &amp; CORS/CSP</div>
-        <div class="card-desc">Uji rute API spesifik pada target untuk memeriksa status HTTP, latensi, dan kebijakan CORS browser.</div>
+        <div class="card-desc">Uji rute API spesifik pada target untuk memverifikasi status HTTP, latensi, dan isolasi kebijakan CORS.</div>
         <input id="apiPathInput" type="text" value="/.well-known/security.txt" placeholder="/api/health" style="margin-bottom:10px;" />
         <div class="btn-row" style="align-items:center;">
           <button class="chip selected api-m" onclick="setApiMethod('GET', this)">GET</button>
@@ -253,11 +417,23 @@
         <div id="apiProbeOut"></div>
       </div>
 
+      <!-- Live Telemetry Terminal -->
+      <div class="telemetry-box">
+        <div class="telemetry-head">
+          <span style="color:var(--cyan);display:inline-flex;align-items:center;gap:7px;">
+            <span id="telemetryDot" class="pulse-dot cyan"></span>
+            QWER // LIVE TELEMETRY STREAM
+          </span>
+          <span id="telemetryStatus" style="color:var(--muted);">READY</span>
+        </div>
+        <div id="telemetryStreamAudit" class="telemetry-lines"></div>
+      </div>
+
       <div id="auditResultArea">
-        <div class="card">
-          <div class="card-title">Konsol QWER Siap Beroperasi</div>
+        <div class="card stagger-card" style="--stagger:0;">
+          <div class="card-title">Pipeline Diagnostik PTES/OWASP Siap</div>
           <div class="card-desc" style="margin-bottom:0;">
-            Masukkan domain kustom Anda atau pilih preset <strong>qwer.dev</strong> lalu tekan <strong>Jalankan Audit Web</strong> untuk melihat Matriks Skor 5-Dimensi &amp; Ringkasan Eksekutif.
+            Tentukan domain target berizin atau pilih preset <strong>qwer.dev</strong> lalu tekan <strong>Eksekusi Audit Keamanan</strong> untuk memicu Radar Telemetry &amp; Matriks Skor 5-Dimensi.
           </div>
         </div>
       </div>
@@ -266,8 +442,11 @@
     <!-- TAB 2: RECON DNS -->
     <section id="page-recon" class="tab-page">
       <div class="card highlight-cyan">
-        <div class="card-title">Recon DNS, CT-Log Subdomain &amp; RDAP</div>
-        <div class="card-desc">Mengaudit DoH (SPF/DMARC/CAA), menemukan subdomain publik via Certificate Transparency, dan lookup kepemilikan RDAP.</div>
+        <div class="card-title">
+          <span>PTES Attack Surface Recon</span>
+          <span class="pulse-dot cyan"></span>
+        </div>
+        <div class="card-desc">Resolusi DNS-over-HTTPS (SPF/DMARC/CAA), enumerasi subdomain Certificate Transparency (crt.sh), serta metadata registrasi RDAP.</div>
         <input id="reconDomainInput" type="text" value="qwer.dev" placeholder="Domain Target (cth: qwer.dev)" style="margin-bottom:12px;" />
         <div class="btn-row" style="margin-bottom:8px;">
           <button class="btn btn-cyan" onclick="runDnsRecon()">Audit DNS</button>
@@ -275,9 +454,22 @@
         </div>
         <div class="btn-row">
           <button class="btn btn-outline" onclick="runRdapLookup()">RDAP Domain</button>
-          <button class="btn btn-elevated" onclick="saveReconToVault()">Simpan ke Brankas</button>
+          <button class="btn btn-elevated" onclick="saveReconToVault()">Arsipkan ke Brankas</button>
         </div>
       </div>
+
+      <div class="telemetry-box">
+        <div class="telemetry-head">
+          <span style="color:var(--cyan);display:inline-flex;align-items:center;gap:7px;">
+            <span id="telemetryDotRecon" class="pulse-dot cyan"></span>
+            RECON // LIVE TELEMETRY STREAM
+          </span>
+          <span id="telemetryStatusRecon" style="color:var(--muted);">READY</span>
+        </div>
+        <div id="telemetryStreamRecon" class="telemetry-lines"></div>
+      </div>
+
+      <div id="reconRadarSlot"></div>
       <div id="rdapOut"></div>
       <div id="ctOut"></div>
       <div id="dnsOut"></div>
@@ -295,7 +487,7 @@
       <div id="crypto-jwt" class="crypto-panel">
         <div class="card highlight-emerald">
           <div class="card-title">JWT Security &amp; Claim Auditor</div>
-          <div class="card-desc">Mendekode Header/Payload Base64URL secara lokal dan mendeteksi kerentanan alg=none, exp hilang, atau data sensitif.</div>
+          <div class="card-desc">Mendekode Header/Payload Base64URL secara lokal dan mendeteksi kerentanan alg=none, klaim exp hilang, atau paparan klaim sensitif.</div>
           <textarea id="jwtInput" rows="3" oninput="auditJwt()">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJxd2VyLWFkbWluIiwiaXNzIjoicXdlci5kZXYiLCJyb2xlIjoiYXVkaXRvciIsImlhdCI6MTc2MDAwMDAwMH0.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk</textarea>
         </div>
         <div id="jwtOut"></div>
@@ -371,11 +563,11 @@
     <div class="modal-box">
       <h3 style="color:var(--emerald); margin-bottom:8px;">Otorisasi Rules of Engagement (RoE)</h3>
       <p style="font-size:13.5px; color:var(--secondary); margin-bottom:18px;">
-        Konsol Qwer hanya boleh digunakan untuk mengaudit sistem web, domain, atau jaringan yang Anda miliki atau memiliki izin tertulis resmi untuk diuji. Semua pemeriksaan bersifat diagnostik non-destruktif.
+        Konsol Qwer hanya dioperasikan untuk asesmen keamanan berizin pada sistem web, domain, atau jaringan yang Anda miliki maupun memiliki surat izin resmi. Seluruh modul bersifat diagnostik non-destruktif.
       </p>
       <div class="btn-row">
-        <button class="btn btn-outline" onclick="closeRoeModal()">Batal</button>
-        <button class="btn btn-emerald" onclick="confirmRoe()">Saya Konfirmasi Izin Resmi</button>
+        <button class="btn btn-outline" onclick="closeRoeModal()">Batalkan</button>
+        <button class="btn btn-emerald" onclick="confirmRoe()">Verifikasi &amp; Aktifkan Scope</button>
       </div>
     </div>
   </div>
@@ -383,6 +575,51 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    // Animated Cyber Matrix Grid Background
+    (function initMatrixGrid() {
+      const canvas = document.getElementById('cyberMatrixCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, drift = 0, scanY = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        const spacing = 38;
+        drift = (drift + 0.25) % spacing;
+        scanY = (scanY + 1.15) % (h + 180);
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += spacing) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+        }
+        for (let y = -spacing + drift; y <= h + spacing; y += spacing) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+        }
+        ctx.stroke();
+
+        const beamTop = scanY - 90;
+        const grad = ctx.createLinearGradient(0, beamTop, 0, beamTop + 180);
+        grad.addColorStop(0, 'rgba(0, 229, 163, 0)');
+        grad.addColorStop(0.5, 'rgba(0, 229, 163, 0.07)');
+        grad.addColorStop(1, 'rgba(0, 229, 163, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, beamTop, w, 180);
+
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
+
     // State
     let roeConfirmed = localStorage.getItem('qwer_roe') === '1';
     let pendingAction = null;
@@ -394,6 +631,89 @@
     let latestDns = null;
     let latestRdap = null;
     let latestCt = null;
+
+    const telemetryLogs = [
+      '[SYS_BOOT] QWER // TACTICAL SOC Console v2.4 siap.',
+      '[CRYPTO_CORE] WebCrypto SHA-256 / HMAC / CSPRNG & JWT Auditor aktif.',
+      '[ROE_GATE] Menunggu verifikasi Rules of Engagement operator...'
+    ];
+    let isTelemetryRunning = false;
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function renderTelemetry() {
+      const html = telemetryLogs.slice(-7).map((line, idx, arr) => {
+        let cls = 't-line';
+        if (line.includes('ERR') || line.includes('FAIL')) cls += ' err';
+        else if (line.includes('WARN') || line.includes('REVOKED')) cls += ' warn';
+        else if (line.includes('COMPLETE') || line.includes('VERIFIED') || line.includes('DONE')) cls += ' ok';
+        else if (line.includes('PTES') || line.includes('DOH') || line.includes('RDAP') || line.includes('API')) cls += ' info';
+        const cursor = (idx === arr.length - 1 && isTelemetryRunning) ? '<span class="t-cursor"></span>' : '';
+        return `<div class="${cls}">${escapeHtml(line)}${cursor}</div>`;
+      }).join('');
+
+      ['telemetryStreamAudit', 'telemetryStreamRecon'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.innerHTML = html; el.scrollTop = el.scrollHeight; }
+      });
+
+      const statusText = isTelemetryRunning ? 'RUNNING' : 'READY';
+      const statusColor = isTelemetryRunning ? 'var(--emerald)' : 'var(--muted)';
+      ['telemetryStatus', 'telemetryStatusRecon'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = statusText; el.style.color = statusColor; }
+      });
+      ['telemetryDot', 'telemetryDotRecon'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = 'pulse-dot ' + (isTelemetryRunning ? 'emerald' : 'cyan');
+      });
+    }
+
+    function pushTelemetry(line) {
+      telemetryLogs.push(line);
+      if (telemetryLogs.length > 24) telemetryLogs.shift();
+      renderTelemetry();
+    }
+
+    function setTelemetryRunning(running) {
+      isTelemetryRunning = running;
+      renderTelemetry();
+    }
+
+    function radarSweepCardHtml(title, subtitle) {
+      return `<div class="card highlight-emerald radar-card">
+        <div class="radar-svg-wrap">
+          <svg width="88" height="88" viewBox="0 0 88 88">
+            <defs>
+              <radialGradient id="radSweep" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#00E5A3" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#00E5A3" stop-opacity="0.02"/>
+              </radialGradient>
+            </defs>
+            <circle cx="44" cy="44" r="39" fill="url(#radSweep)" stroke="rgba(0,229,163,0.3)" stroke-width="1"/>
+            <circle cx="44" cy="44" r="26" fill="none" stroke="rgba(0,229,163,0.28)" stroke-width="1"/>
+            <circle cx="44" cy="44" r="13" fill="none" stroke="rgba(0,229,163,0.28)" stroke-width="1"/>
+            <line x1="5" y1="44" x2="83" y2="44" stroke="rgba(56,189,248,0.22)" stroke-width="1"/>
+            <line x1="44" y1="5" x2="44" y2="83" stroke="rgba(56,189,248,0.22)" stroke-width="1"/>
+            <g class="radar-arm">
+              <path d="M44,44 L44,5 A39,39 0 0,1 77,24 Z" fill="rgba(0,229,163,0.28)"/>
+              <line x1="44" y1="44" x2="44" y2="5" stroke="#00E5A3" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <circle cx="60" cy="29" r="3.2" fill="#38BDF8"/>
+            <circle cx="44" cy="44" r="3" fill="#00E5A3"/>
+          </svg>
+        </div>
+        <div style="flex:1;">
+          <div class="mono" style="font-size:10.5px;font-weight:700;color:var(--emerald);display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span class="pulse-dot emerald"></span> ACTIVE TELEMETRY
+          </div>
+          <div style="font-weight:600;font-size:14.5px;color:var(--text);">${escapeHtml(title)}</div>
+          <div style="font-size:12px;color:var(--secondary);margin-top:2px;">${escapeHtml(subtitle)}</div>
+        </div>
+      </div>`;
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -408,7 +728,7 @@
     }
 
     function monoBlockHtml(label, value) {
-      const safe = String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const safe = escapeHtml(value);
       const id = 'cp_' + Math.random().toString(36).slice(2, 9);
       window.__copyStore = window.__copyStore || {};
       window.__copyStore[id] = value;
@@ -423,13 +743,16 @@
 
     function updateRoeUi() {
       const pill = document.getElementById('roePill');
+      const dot = document.getElementById('roeDot');
       const txt = document.getElementById('roePillText');
       if (roeConfirmed) {
         pill.className = 'roe-pill active';
-        txt.textContent = 'LINGKUP BERIZIN AKTIF';
+        dot.className = 'pulse-dot emerald';
+        txt.textContent = 'ROE VERIFIED • OPERATIONAL';
       } else {
         pill.className = 'roe-pill locked';
-        txt.textContent = 'KONFIRMASI IZIN DIPERLUKAN';
+        dot.className = 'pulse-dot amber';
+        txt.textContent = 'OTORISASI ROE DIPERLUKAN';
       }
     }
 
@@ -438,6 +761,7 @@
         roeConfirmed = false;
         localStorage.setItem('qwer_roe', '0');
         updateRoeUi();
+        pushTelemetry('[ROE_REVOKED] Lingkup otorisasi dinonaktifkan oleh operator.');
         showToast('Konfirmasi izin dicabut.');
       } else {
         document.getElementById('roeModal').classList.add('open');
@@ -454,9 +778,10 @@
       localStorage.setItem('qwer_roe', '1');
       updateRoeUi();
       document.getElementById('roeModal').classList.remove('open');
+      pushTelemetry('[ROE_VERIFIED] Otorisasi tertulis Rules of Engagement aktif.');
       const act = pendingAction;
       pendingAction = null;
-      if (act) act(); else showToast('Lingkup berizin aktif.');
+      if (act) act(); else showToast('Scope berizin aktif.');
     }
 
     function requireRoe(fn) {
@@ -501,6 +826,7 @@
         customTargets.unshift(raw);
         localStorage.setItem('qwer_custom_targets', JSON.stringify(customTargets));
         renderPresets();
+        pushTelemetry(`[SCOPE_ADD] Target berizin '${raw}' ditambahkan ke profil.`);
         showToast("Preset '" + raw + "' disimpan.");
       }
     }
@@ -528,11 +854,18 @@
       const r = 42, c = 2 * Math.PI * r;
       const arc = c * 0.75;
       const fill = arc * (score / 100);
-      return `<svg width="104" height="104" viewBox="0 0 104 104">
-        <circle cx="52" cy="52" r="${r}" fill="none" stroke="#141E30" stroke-width="9" stroke-dasharray="${arc} ${c}" stroke-linecap="round" transform="rotate(135 52 52)"/>
-        <circle cx="52" cy="52" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-dasharray="${fill} ${c}" stroke-linecap="round" transform="rotate(135 52 52)"/>
-        <text x="52" y="50" text-anchor="middle" fill="${color}" font-family="Space Grotesk" font-size="22" font-weight="700">${grade}</text>
-        <text x="52" y="68" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="11">${score}/100</text>
+      return `<svg width="110" height="110" viewBox="0 0 110 110" style="filter:drop-shadow(0 0 10px ${color}44);flex-shrink:0;">
+        <defs>
+          <radialGradient id="ringAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="${color}" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="55" cy="55" r="50" fill="url(#ringAura)"/>
+        <circle cx="55" cy="55" r="${r}" fill="none" stroke="#141E30" stroke-width="9.5" stroke-dasharray="${arc} ${c}" stroke-linecap="round" transform="rotate(135 55 55)"/>
+        <circle cx="55" cy="55" r="${r}" fill="none" stroke="${color}" stroke-width="9.5" stroke-dasharray="${fill} ${c}" stroke-linecap="round" transform="rotate(135 55 55)"/>
+        <text x="55" y="53" text-anchor="middle" fill="${color}" font-family="Space Grotesk" font-size="22" font-weight="700">${grade}</text>
+        <text x="55" y="71" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="11">${score}/100</text>
       </svg>`;
     }
 
@@ -551,9 +884,20 @@
       const polyPts = vals.map((v, i) => pt(i, Math.max(0.15, v / 100)).join(',')).join(' ');
       const dots = vals.map((v, i) => {
         const [x, y] = pt(i, Math.max(0.15, v / 100));
-        return `<circle cx="${x}" cy="${y}" r="3.2" fill="#38BDF8"/>`;
+        return `<circle cx="${x}" cy="${y}" r="3.4" fill="#38BDF8"/>`;
       }).join('');
-      return `<svg width="128" height="128" viewBox="0 0 128 128">${rings}<polygon points="${polyPts}" fill="rgba(0,229,163,0.3)" stroke="#00E5A3" stroke-width="2"/>${dots}</svg>`;
+      return `<svg width="132" height="132" viewBox="0 0 128 128" style="filter:drop-shadow(0 0 10px rgba(0,229,163,0.22));">
+        <defs>
+          <radialGradient id="matAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#00E5A3" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#00E5A3" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="64" cy="64" r="56" fill="url(#matAura)"/>
+        ${rings}
+        <polygon points="${polyPts}" fill="rgba(0,229,163,0.32)" stroke="#00E5A3" stroke-width="2"/>
+        ${dots}
+      </svg>`;
     }
 
     function runWebAudit() {
@@ -564,15 +908,21 @@
       requireRoe(async () => {
         const area = document.getElementById('auditResultArea');
         const btn = document.getElementById('runAuditBtn');
-        btn.disabled = true; btn.textContent = 'Mengaudit DNS, TLS/CORS & RDAP…';
-        area.innerHTML = `<div class="card highlight-emerald" style="text-align:center; padding:26px;">
-          <div style="color:var(--emerald); font-weight:700;">Menganalisis Postur Keamanan ${host}…</div>
-          <div style="color:var(--secondary); font-size:12.5px; margin-top:6px;">Memeriksa DoH (CAA/SPF/DMARC), RDAP DNSSEC, serta uji CORS &amp; konektivitas HTTP</div>
-        </div>`;
+        btn.disabled = true; btn.textContent = 'Mengeksekusi Pipeline Audit…';
+        setTelemetryRunning(true);
+        pushTelemetry(`[PTES_INIT] Mengunci target assessment: ${host}`);
+        area.innerHTML = radarSweepCardHtml(
+          `Active Threat & Posture Telemetry (${host})`,
+          'Menginspeksi Cloudflare DoH (CAA/SPF/DMARC), IANA RDAP DNSSEC & uji CORS Preflight…'
+        );
 
         try {
           const t0 = performance.now();
           const url = raw.startsWith('http') ? raw : 'https://' + host;
+          pushTelemetry(`[DOH_INIT] Querying A, CAA, TXT, _dmarc.${host} via DoH...`);
+          pushTelemetry(`[RDAP_QUERY] Memeriksa metadata registrar & status DNSSEC...`);
+          pushTelemetry(`[CORS_PROBE] Menguji respons lintas-origin pada ${url}...`);
+
           const [aRes, caaRes, txtRes, dmarcRes, rdapRes, corsProbe] = await Promise.all([
             queryDoh(host, 'A').catch(() => ({ Answer: [] })),
             queryDoh(host, 'CAA').catch(() => ({ Answer: [] })),
@@ -591,6 +941,8 @@
           const hasDmarc = (dmarcRes.Answer || []).some(x => x.data.toLowerCase().includes('v=dmarc1'));
           const dnssec = !!(rdapRes && rdapRes.secureDNS && rdapRes.secureDNS.delegationSigned);
 
+          pushTelemetry(`[OWASP_CALC] DNS=${hasA} | CAA=${hasCaa} | SPF=${hasSpf} | DMARC=${hasDmarc} | DNSSEC=${dnssec}`);
+
           const tlsScore = (url.startsWith('https') ? 82 : 20) + (hasCaa ? 18 : 0);
           const headersScore = hasA ? (corsProbe.corsAllowed ? 84 : 88) : 50;
           const corsScore = corsProbe.corsAllowed ? 78 : 96;
@@ -600,6 +952,8 @@
           const grade = totalScore >= 95 ? 'A+' : totalScore >= 85 ? 'A' : totalScore >= 75 ? 'B' : totalScore >= 60 ? 'C' : 'D';
           const riskRating = totalScore >= 85 ? 'POSTUR OPTIMAL' : totalScore >= 70 ? 'RISIKO RENDAH' : 'RISIKO MENENGAH';
 
+          pushTelemetry(`[COMPLETE] Matriks 5-Dimensi selesai dalam ${latencyMs}ms: ${totalScore}/100 (Grade ${grade})`);
+
           const matrix = { tls: tlsScore, headers: headersScore, cors: corsScore, dns: dnsScore, surface: surfaceScore };
           const remediations = [];
           if (!hasCaa) remediations.push('Tambahkan record DNS CAA untuk membatasi otoritas penerbit sertifikat TLS.');
@@ -608,7 +962,7 @@
           if (!dnssec) remediations.push('Aktifkan DNSSEC pada registrar domain Anda.');
           if (!remediations.length) remediations.push('Pertahankan kebijakan CAA, SPF/DMARC, dan isolasi CORS ketat.');
 
-          const summaryParagraph = `Audit web berizin untuk ${host} menghasilkan skor ${totalScore}/100 (Grade ${grade}, ${riskRating}). Resolusi DNS ${hasA ? 'aktif' : 'tidak terdeteksi'}, CAA ${hasCaa ? 'terkunci' : 'belum diset'}, SPF ${hasSpf ? 'aktif' : 'kosong'}, DMARC ${hasDmarc ? 'aktif' : 'kosong'}, dan isolasi CORS browser ${corsProbe.corsAllowed ? 'terbuka (CORS-enabled)' : 'terisolasi ketat'}.`;
+          const summaryParagraph = `Audit web berizin untuk ${host} memperoleh skor ${totalScore}/100 (Grade ${grade}, ${riskRating}). Resolusi DNS ${hasA ? 'aktif' : 'tidak terdeteksi'}, CAA ${hasCaa ? 'terkunci' : 'belum diset'}, SPF ${hasSpf ? 'aktif' : 'kosong'}, DMARC ${hasDmarc ? 'aktif' : 'kosong'}, dan isolasi CORS browser ${corsProbe.corsAllowed ? 'terbuka (CORS-enabled)' : 'terisolasi ketat'}.`;
 
           latestAudit = { host, url, latencyMs, score: totalScore, grade, riskRating, matrix, remediations, summaryParagraph, hasA, hasCaa, hasSpf, hasDmarc, dnssec, corsProbe, timestamp: Date.now() };
 
@@ -618,7 +972,7 @@
           };
 
           area.innerHTML = `
-            <div class="card highlight-emerald">
+            <div class="card highlight-emerald stagger-card" style="--stagger:0;">
               <div class="overview-flex">
                 ${scoreRingSvg(totalScore, grade)}
                 <div style="flex:1;">
@@ -632,12 +986,12 @@
                 </div>
               </div>
               <div class="btn-row" style="margin-top:14px;">
-                <button class="btn btn-elevated" onclick="saveAuditToVault()">Simpan ke Brankas</button>
-                <button class="btn btn-outline" onclick="downloadAuditMd()">Unduh Laporan (.md)</button>
+                <button class="btn btn-elevated" onclick="saveAuditToVault()">Arsipkan ke Brankas</button>
+                <button class="btn btn-outline" onclick="downloadAuditMd()">Ekspor Laporan (.md)</button>
               </div>
             </div>
 
-            <div class="card highlight-emerald">
+            <div class="card highlight-emerald stagger-card" style="--stagger:1;">
               <div class="card-title">Matriks Skor Keamanan 5-Dimensi</div>
               <div class="matrix-grid">
                 ${radarMatrixSvg(matrix)}
@@ -651,14 +1005,14 @@
               </div>
             </div>
 
-            <div class="card highlight-cyan">
+            <div class="card highlight-cyan stagger-card" style="--stagger:2;">
               <div class="card-title">Ringkasan Eksekutif <span class="badge sev-PASS">${riskRating}</span></div>
               <p style="font-size:13px;color:var(--secondary);margin:8px 0 10px;">${summaryParagraph}</p>
               <div class="mono" style="font-size:11.5px;color:var(--emerald);margin-bottom:4px;">Prioritas Mitigasi:</div>
               ${remediations.map((r, i) => `<div style="font-size:12.5px;padding:2px 0;">${i+1}. ${r}</div>`).join('')}
             </div>
 
-            <div class="card">
+            <div class="card stagger-card" style="--stagger:3;">
               <div class="card-title">Pemeriksaan Lapisan Keamanan</div>
               <div class="kv-row"><span class="kv-k">Isolasi CORS Preflight</span><span class="kv-v">${corsProbe.corsAllowed ? 'Terbuka (HTTP ' + corsProbe.status + ')' : 'Terisolasi / Diblokir Browser'}</span></div>
               <div class="kv-row"><span class="kv-k">Record CAA Sertifikat</span><span class="kv-v">${hasCaa ? 'Terkonfigurasi' : 'Belum Diset'}</span></div>
@@ -667,14 +1021,16 @@
               <div class="kv-row"><span class="kv-k">RDAP DNSSEC</span><span class="kv-v">${dnssec ? 'Signed' : 'Unsigned'}</span></div>
               <div class="divider"></div>
               <div style="font-size:12px;color:var(--muted);">
-                Catatan: Untuk inspeksi header HTTP mentah (HSTS, CSP, WAF) dan probe port TCP socket langsung, gunakan aplikasi Android native <strong>Qwer</strong> dari tab Actions GitHub Anda.
+                Catatan: Untuk inspeksi header HTTP mentah (HSTS, CSP, WAF), fingerprint sertifikat X.509, dan probe port TCP socket langsung, gunakan aplikasi Android native <strong>Qwer</strong>.
               </div>
             </div>
           `;
         } catch (err) {
-          area.innerHTML = `<div class="card highlight-crimson"><div style="color:var(--crimson);font-weight:700;">Audit Gagal</div><div class="card-desc" style="margin-bottom:0;">${err.message}</div></div>`;
+          pushTelemetry(`[AUDIT_FAIL] ${err.message}`);
+          area.innerHTML = `<div class="card highlight-crimson stagger-card"><div style="color:var(--crimson);font-weight:700;">Audit Gagal</div><div class="card-desc" style="margin-bottom:0;">${err.message}</div></div>`;
         } finally {
-          btn.disabled = false; btn.textContent = 'Jalankan Audit Web';
+          setTelemetryRunning(false);
+          btn.disabled = false; btn.textContent = 'Eksekusi Audit Keamanan';
         }
       });
     }
@@ -692,11 +1048,14 @@
       if (!host || !host.includes('.')) { showToast('Domain target tidak valid.'); return; }
       requireRoe(async () => {
         const out = document.getElementById('apiProbeOut');
+        setTelemetryRunning(true);
+        pushTelemetry(`[API_EXEC] Mengirim ${apiMethod} https://${host}${cleanPath}`);
         out.innerHTML = `<div style="margin-top:10px;font-size:12px;color:var(--cyan);">Menguji ${apiMethod} https://${host}${cleanPath}…</div>`;
         const t0 = performance.now();
         try {
           const resp = await fetch(`https://${host}${cleanPath}`, { method: apiMethod, mode: 'cors' });
           const ms = Math.round(performance.now() - t0);
+          pushTelemetry(`[API_DONE] HTTP ${resp.status} diterima dalam ${ms}ms`);
           const body = apiMethod === 'HEAD' ? '(HEAD — tanpa body)' : (await resp.text()).slice(0, 450);
           out.innerHTML = `<div class="divider"></div>
             <div class="mono" style="font-size:12px;color:var(--emerald);">${apiMethod} https://${host}${cleanPath} → HTTP ${resp.status} (${ms}ms)</div>
@@ -704,9 +1063,12 @@
             ${monoBlockHtml('Preview Respons API', body || '(Kosong)')}`;
         } catch (e) {
           const ms = Math.round(performance.now() - t0);
+          pushTelemetry(`[API_WARN] CORS terisolasi oleh browser (${ms}ms)`);
           out.innerHTML = `<div class="divider"></div>
             <div class="mono" style="font-size:12px;color:var(--amber);">${apiMethod} https://${host}${cleanPath} (${ms}ms)</div>
             <div style="font-size:12.5px;color:var(--secondary);margin-top:4px;">Browser memblokir pembacaan lintas-origin karena endpoint tidak mengizinkan CORS (perilaku isolasi normal untuk API privat).</div>`;
+        } finally {
+          setTelemetryRunning(false);
         }
       });
     }
@@ -717,7 +1079,10 @@
       if (!domain || !domain.includes('.')) { showToast('Masukkan domain valid.'); return; }
       requireRoe(async () => {
         const out = document.getElementById('dnsOut');
-        out.innerHTML = `<div class="card"><div style="color:var(--cyan);">Mengambil catatan DNS-over-HTTPS…</div></div>`;
+        const radar = document.getElementById('reconRadarSlot');
+        setTelemetryRunning(true);
+        pushTelemetry(`[DOH_INIT] Mengaudit A, AAAA, MX, NS, TXT, CAA, DMARC untuk ${domain}...`);
+        radar.innerHTML = radarSweepCardHtml(`Active DoH Resolution (${domain})`, 'Mengambil record DNS terenkripsi via Cloudflare DoH…');
         try {
           const t0 = performance.now();
           const [a, aaaa, mx, ns, txt, caa, dmarc] = await Promise.all([
@@ -734,9 +1099,10 @@
           const hasDmarc = all.some(r => r.type === 'DMARC' && r.data.toLowerCase().includes('v=dmarc1'));
           const hasCaa = all.some(r => r.type === 'CAA');
           latestDns = { domain, ms, all, hasSpf, hasDmarc, hasCaa };
+          pushTelemetry(`[DOH_COMPLETE] ${all.length} record DNS terdeteksi (${ms}ms)`);
 
           out.innerHTML = `
-            <div class="card highlight-emerald">
+            <div class="card highlight-emerald stagger-card" style="--stagger:0;">
               <div class="card-title">Audit Email &amp; CAA (${domain})</div>
               <div class="mono" style="font-size:11px;color:var(--secondary);margin-bottom:8px;">${ms}ms via Cloudflare DoH • ${all.length} record</div>
               <div>
@@ -745,7 +1111,7 @@
                 <span class="badge ${hasCaa ? 'sev-PASS' : 'sev-MEDIUM'}">CAA: ${hasCaa ? 'AKTIF' : 'TIDAK ADA'}</span>
               </div>
             </div>
-            ${all.map(r => `<div class="card" style="padding:12px 14px;margin-bottom:8px;">
+            ${all.map((r, i) => `<div class="card stagger-card" style="--stagger:${Math.min(i+1,6)};padding:12px 14px;margin-bottom:8px;">
               <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
                 <span class="badge sev-LOW">${r.type}</span>
                 <span class="mono" style="font-size:11px;color:var(--muted);">TTL ${r.ttl}s</span>
@@ -754,7 +1120,11 @@
             </div>`).join('')}
           `;
         } catch (e) {
+          pushTelemetry(`[DOH_ERR] ${e.message}`);
           out.innerHTML = `<div class="card highlight-crimson"><div style="color:var(--crimson);">${e.message}</div></div>`;
+        } finally {
+          radar.innerHTML = '';
+          setTelemetryRunning(false);
         }
       });
     }
@@ -764,7 +1134,10 @@
       if (!domain || !domain.includes('.')) { showToast('Masukkan domain valid.'); return; }
       requireRoe(async () => {
         const out = document.getElementById('ctOut');
-        out.innerHTML = `<div class="card"><div style="color:var(--emerald);">Mencari subdomain dari Certificate Transparency (crt.sh)…</div></div>`;
+        const radar = document.getElementById('reconRadarSlot');
+        setTelemetryRunning(true);
+        pushTelemetry(`[CT_LOG] Mengenumerasi Certificate Transparency %.${domain} di crt.sh...`);
+        radar.innerHTML = radarSweepCardHtml(`CT-Log Enumeration (${domain})`, 'Memindai log sertifikat publik Certificate Transparency…');
         try {
           const res = await fetch(`https://crt.sh/?q=%25.${encodeURIComponent(domain)}&output=json`);
           if (!res.ok) throw new Error('crt.sh HTTP ' + res.status);
@@ -778,7 +1151,8 @@
           });
           const subs = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0, 35);
           latestCt = { domain, subs, total: arr.length };
-          out.innerHTML = `<div class="card highlight-emerald">
+          pushTelemetry(`[CT_DONE] ${subs.length} subdomain unik dari ${arr.length} sertifikat.`);
+          out.innerHTML = `<div class="card highlight-emerald stagger-card" style="--stagger:0;">
             <div class="card-title">Subdomain CT-Log (${subs.length} unik)</div>
             <div class="card-desc" style="margin-bottom:4px;">Dari ${arr.length} entri sertifikat • Ketuk untuk menyalin</div>
             <div class="subdomain-wrap">
@@ -786,7 +1160,11 @@
             </div>
           </div>`;
         } catch (e) {
+          pushTelemetry(`[CT_WARN] ${e.message}`);
           out.innerHTML = `<div class="card highlight-crimson"><div style="color:var(--amber);">crt.sh tidak merespons atau dibatasi CORS browser (${e.message}). Gunakan aplikasi Android Qwer untuk kueri CT-Log langsung.</div></div>`;
+        } finally {
+          radar.innerHTML = '';
+          setTelemetryRunning(false);
         }
       });
     }
@@ -796,7 +1174,10 @@
       if (!domain || !domain.includes('.')) { showToast('Masukkan domain valid.'); return; }
       requireRoe(async () => {
         const out = document.getElementById('rdapOut');
-        out.innerHTML = `<div class="card"><div style="color:var(--cyan);">Mengambil metadata RDAP…</div></div>`;
+        const radar = document.getElementById('reconRadarSlot');
+        setTelemetryRunning(true);
+        pushTelemetry(`[RDAP_QUERY] Mengambil registrasi IANA RDAP untuk ${domain}...`);
+        radar.innerHTML = radarSweepCardHtml(`RDAP Metadata Lookup (${domain})`, 'Memverifikasi registrar, nameserver & delegasi DNSSEC…');
         try {
           const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`);
           if (!res.ok) throw new Error('RDAP HTTP ' + res.status);
@@ -812,7 +1193,8 @@
           const dnssec = !!(data.secureDNS && data.secureDNS.delegationSigned);
           const ns = (data.nameservers || []).map(n => n.ldhName).filter(Boolean).join(', ') || '-';
           latestRdap = { domain, registrar, created: ev('registration'), expires: ev('expiration'), dnssec, ns };
-          out.innerHTML = `<div class="card highlight-cyan">
+          pushTelemetry(`[RDAP_DONE] Registrar: ${registrar} | DNSSEC=${dnssec}`);
+          out.innerHTML = `<div class="card highlight-cyan stagger-card" style="--stagger:0;">
             <div class="card-title">RDAP Kepemilikan (${domain}) <span class="badge ${dnssec ? 'sev-PASS' : 'sev-MEDIUM'}">${dnssec ? 'DNSSEC ON' : 'DNSSEC OFF'}</span></div>
             <div class="kv-row"><span class="kv-k">Registrar</span><span class="kv-v">${registrar}</span></div>
             <div class="kv-row"><span class="kv-k">Terdaftar</span><span class="kv-v">${latestRdap.created}</span></div>
@@ -820,7 +1202,11 @@
             <div class="kv-row"><span class="kv-k">Nameserver</span><span class="kv-v">${ns}</span></div>
           </div>`;
         } catch (e) {
+          pushTelemetry(`[RDAP_ERR] ${e.message}`);
           out.innerHTML = `<div class="card highlight-crimson"><div style="color:var(--crimson);">${e.message}</div></div>`;
+        } finally {
+          radar.innerHTML = '';
+          setTelemetryRunning(false);
         }
       });
     }
@@ -858,7 +1244,7 @@
         else if (pay.exp < Date.now()/1000) findings.push(['Token Kedaluwarsa', 'MEDIUM', 'Waktu exp telah lewat.']);
         else findings.push(['Masa Berlaku Valid', 'PASS', 'Kedaluwarsa: ' + new Date(pay.exp*1000).toLocaleString()]);
 
-        out.innerHTML = `<div class="card">
+        out.innerHTML = `<div class="card stagger-card" style="--stagger:0;">
           <div class="card-title">Temuan Keamanan (${alg})</div>
           ${findings.map(f => `<div style="margin-top:8px;"><div style="display:flex;justify-content:space-between;"><strong>${f[0]}</strong><span class="badge sev-${f[1]}">${f[1]}</span></div><div style="font-size:12.5px;color:var(--secondary);">${f[2]}</div></div>`).join('')}
         </div>` + monoBlockHtml('JWT Header', JSON.stringify(hdr, null, 2)) + monoBlockHtml('JWT Payload', JSON.stringify(pay, null, 2));
@@ -957,7 +1343,8 @@
       });
       localStorage.setItem('qwer_vault_reports', JSON.stringify(vaultReports));
       updateVaultBadge();
-      showToast('Laporan ' + latestAudit.host + ' disimpan ke Brankas.');
+      pushTelemetry(`[VAULT_SYNC] Laporan ${latestAudit.host} diarsipkan.`);
+      showToast('Laporan ' + latestAudit.host + ' diarsipkan ke Brankas.');
     }
 
     function saveReconToVault() {
@@ -974,6 +1361,7 @@
       });
       localStorage.setItem('qwer_vault_reports', JSON.stringify(vaultReports));
       updateVaultBadge();
+      pushTelemetry(`[VAULT_SYNC] Recon ${latestDns.domain} diarsipkan.`);
       showToast('Recon ' + latestDns.domain + ' disimpan ke Brankas.');
     }
 
@@ -994,7 +1382,7 @@
       const line = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c[0] + ' ' + c[1]).join(' ');
       const area = line + ` L${coords[coords.length-1][0]} ${h-py} L${coords[0][0]} ${h-py} Z`;
       const dots = coords.map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="3.5" fill="#38BDF8" stroke="#070B12" stroke-width="1.5"/>`).join('');
-      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:96px;">
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:96px;filter:drop-shadow(0 0 8px rgba(0,229,163,0.18));">
         <path d="${area}" fill="rgba(0,229,163,0.22)"/>
         <path d="${line}" fill="none" stroke="#00E5A3" stroke-width="2.5" stroke-linecap="round"/>
         ${dots}
@@ -1004,10 +1392,10 @@
     function renderVault() {
       const el = document.getElementById('vaultContent');
       if (!vaultReports.length) {
-        el.innerHTML = `<div class="card highlight-cyan" style="text-align:center;padding:34px 18px;">
+        el.innerHTML = `<div class="card highlight-cyan stagger-card" style="--stagger:0;text-align:center;padding:34px 18px;">
           <div style="font-size:36px;margin-bottom:10px;">📁</div>
-          <div style="font-weight:700;font-size:16px;">Brankas Audit Masih Kosong</div>
-          <div class="card-desc" style="margin-top:6px;margin-bottom:0;">Jalankan Audit Web atau Recon DNS pada target berizin, lalu simpan hasilnya di sini untuk melihat tren skor historis.</div>
+          <div style="font-weight:700;font-size:16px;">Brankas Postur Audit Kosong</div>
+          <div class="card-desc" style="margin-top:6px;margin-bottom:0;">Eksekusi Audit Web atau Recon PTES pada target berizin, lalu arsipkan laporan eksekutif ke Brankas untuk memantau grafik tren postur keamanan.</div>
         </div>`;
         return;
       }
@@ -1015,15 +1403,15 @@
       const pts = [...vaultReports].reverse().slice(-8);
       const delta = pts.length >= 2 ? (pts[pts.length-1].score - pts[0].score) : 0;
       el.innerHTML = `
-        <div class="card highlight-emerald">
+        <div class="card highlight-emerald stagger-card" style="--stagger:0;">
           <div class="card-title">Brankas Laporan &amp; Tren (${vaultReports.length}) <button class="copy-btn" style="color:var(--crimson);" onclick="clearVault()">Bersihkan</button></div>
           <div style="font-size:13px;color:var(--emerald);">Rata-rata skor postur: ${avg}/100</div>
         </div>
-        ${pts.length >= 2 ? `<div class="card highlight-cyan">
+        ${pts.length >= 2 ? `<div class="card highlight-cyan stagger-card" style="--stagger:1;">
           <div class="card-title">Tren Skor Historis <span class="mono" style="font-size:12px;color:${delta>=0?'var(--emerald)':'var(--crimson)'};">${delta>=0?'+':''}${delta} pts</span></div>
           ${trendChartSvg(pts)}
         </div>` : ''}
-        ${vaultReports.map(r => `<div class="card">
+        ${vaultReports.map((r, i) => `<div class="card stagger-card" style="--stagger:${Math.min(i+2, 6)};">
           <div style="display:flex;align-items:center;gap:12px;">
             <div style="width:46px;height:46px;border-radius:12px;background:rgba(0,229,163,0.16);color:var(--emerald);display:grid;place-items:center;font-weight:700;font-family:'Space Grotesk';">${r.grade}</div>
             <div style="flex:1;">
@@ -1053,6 +1441,7 @@
     // Init
     updateRoeUi();
     renderPresets();
+    renderTelemetry();
     updateVaultBadge();
     auditJwt();
     computeAllHashes();

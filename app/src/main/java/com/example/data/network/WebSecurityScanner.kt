@@ -43,18 +43,23 @@ class WebSecurityScanner {
         .followRedirects(true)
         .build()
 
-    suspend fun auditTarget(rawInput: String): Result<WebAuditResult> = withContext(Dispatchers.IO) {
+    suspend fun auditTarget(
+        rawInput: String,
+        onTelemetry: (String) -> Unit = {}
+    ): Result<WebAuditResult> = withContext(Dispatchers.IO) {
         runCatching {
             val normalizedUrl = normalizeUrl(rawInput)
             val parsedUrl = normalizedUrl.toHttpUrlOrNull()
                 ?: throw IllegalArgumentException("Format URL atau domain tidak valid: $rawInput")
 
+            onTelemetry("[PTES_INIT] Target tervalidasi: ${parsedUrl.host} (${parsedUrl.scheme.uppercase(Locale.US)})")
             val redirectChain = mutableListOf<RedirectHop>()
             var currentUrl = parsedUrl.toString()
             var finalResponse: Response? = null
             val startNanos = System.nanoTime()
 
             for (hop in 0 until 6) {
+                onTelemetry("[HTTP_TRACE] Mengirim probe GET hop #${hop + 1} -> $currentUrl")
                 val request = Request.Builder()
                     .url(currentUrl)
                     .header("User-Agent", "QwerSec-Authorized-Auditor/2.0 (+https://qwer.dev/security)")
@@ -65,6 +70,7 @@ class WebSecurityScanner {
                 val response = client.newCall(request).execute()
                 if (response.isRedirect) {
                     val location = response.header("Location")
+                    onTelemetry("[HTTP_REDIR] HTTP ${response.code} -> ${location ?: "-"}")
                     redirectChain += RedirectHop(
                         url = currentUrl,
                         statusCode = response.code,
@@ -88,6 +94,8 @@ class WebSecurityScanner {
             response.use { resp ->
                 val latencyMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos)
                 val finalHttpUrl = resp.request.url
+                onTelemetry("[HTTP_RESP] Status ${resp.code} (${resp.protocol.toString().uppercase(Locale.US)}) dalam ${latencyMs}ms")
+
                 val headersMap = linkedMapOf<String, String>()
                 for (i in 0 until resp.headers.size) {
                     val name = resp.headers.name(i)
@@ -103,12 +111,24 @@ class WebSecurityScanner {
                     resp.peekBody(24 * 1024).string()
                 }.getOrDefault("")
 
+                onTelemetry("[TLS_X509] Menginspeksi jabat tangan TLS, cipher suite & sertifikat X.509...")
                 val tlsInfo = extractTlsInfo(resp)
+                tlsInfo?.let {
+                    onTelemetry("[TLS_VERIFIED] ${it.protocol} | ${it.cipherSuite} (${it.daysRemaining}d remaining)")
+                }
+
+                onTelemetry("[OWASP_ASVS] Mengaudit HSTS, CSP, XFO, XCTO, COOP & cookie flags...")
                 val headerChecks = analyzeHeaders(resp, finalHttpUrl.isHttps)
                 val cookieFindings = analyzeCookies(resp.headers("Set-Cookie"))
+
+                onTelemetry("[WAF_STACK] Sidik jari WAF/Edge & teknologi stack...")
                 val wafInfo = detectWaf(resp)
                 val techStack = detectTechStack(resp, bodySnippet)
+
+                onTelemetry("[CORS_PROBE] Menguji OPTIONS preflight Origin reflection...")
                 val corsAudit = auditCors(finalHttpUrl.toString())
+
+                onTelemetry("[PASSIVE_DISC] Memeriksa /.well-known/security.txt & /robots.txt...")
                 val disclosureFiles = inspectDisclosureFiles(
                     finalHttpUrl.scheme,
                     finalHttpUrl.host,
@@ -148,6 +168,7 @@ class WebSecurityScanner {
                     tlsInfo = tlsInfo,
                     wafInfo = wafInfo
                 )
+                onTelemetry("[COMPLETE] Matriks 5-Dimensi selesai: $score/100 (Grade $grade)")
 
                 WebAuditResult(
                     targetUrl = normalizedUrl,
@@ -179,7 +200,8 @@ class WebSecurityScanner {
     suspend fun probeApiEndpoint(
         baseTarget: String,
         endpointPath: String,
-        method: String
+        method: String,
+        onTelemetry: (String) -> Unit = {}
     ): Result<ApiProbeResult> = withContext(Dispatchers.IO) {
         runCatching {
             val normalizedBase = normalizeUrl(baseTarget)
@@ -194,6 +216,7 @@ class WebSecurityScanner {
                 ) "" else ":${baseHttpUrl.port}") + cleanPath
 
             val upperMethod = method.uppercase(Locale.US)
+            onTelemetry("[API_EXEC] Mengirim $upperMethod -> $fullUrl (Origin untrusted test)")
             val builder = Request.Builder()
                 .url(fullUrl)
                 .header("User-Agent", "QwerSec-API-Inspector/2.0")

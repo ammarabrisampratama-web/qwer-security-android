@@ -52,7 +52,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.ui.graphics.Color
 import com.example.R
+import com.example.ui.components.CyberMatrixGridBackground
 import com.example.ui.components.RoeAuthorizationDialog
 import com.example.ui.screens.AuditScreen
 import com.example.ui.screens.CryptoScreen
@@ -135,6 +137,7 @@ fun QwerApp(
     val rdapState by viewModel.rdapState.collectAsStateWithLifecycle()
     val portScanState by viewModel.portScanState.collectAsStateWithLifecycle()
     val savedReports by viewModel.savedReports.collectAsStateWithLifecycle()
+    val telemetryLogs by viewModel.telemetryLogs.collectAsStateWithLifecycle()
 
     val cryptoSubTab by viewModel.cryptoSubTab.collectAsStateWithLifecycle()
     val jwtInput by viewModel.jwtInput.collectAsStateWithLifecycle()
@@ -180,8 +183,10 @@ fun QwerApp(
     ) {
         val useRail = maxWidth >= 600.dp
 
+        CyberMatrixGridBackground(modifier = Modifier.fillMaxSize())
+
         Scaffold(
-            containerColor = ObsidianVoid,
+            containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             bottomBar = {
@@ -271,6 +276,7 @@ fun QwerApp(
                                 customTargets = customTargets,
                                 isRoeConfirmed = isRoeConfirmed,
                                 auditState = webAuditState,
+                                telemetryLogs = telemetryLogs,
                                 apiPath = apiPathInput,
                                 apiMethod = apiMethod,
                                 apiProbeState = apiProbeState,
@@ -300,6 +306,7 @@ fun QwerApp(
                                 ctState = ctSubdomainState,
                                 rdapState = rdapState,
                                 portState = portScanState,
+                                telemetryLogs = telemetryLogs,
                                 onDomainChanged = viewModel::updateReconDomainInput,
                                 onRunDnsRecon = { viewModel.runDnsRecon() },
                                 onRunCtDiscovery = viewModel::runCtSubdomainDiscovery,

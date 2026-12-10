@@ -45,6 +45,7 @@ import com.example.domain.model.PasswordAuditResult
 import com.example.ui.components.CopyableMonoBlock
 import com.example.ui.components.CyberCard
 import com.example.ui.components.SeverityBadge
+import com.example.ui.components.StaggeredCyberReveal
 import com.example.ui.theme.CarbonBorder
 import com.example.ui.theme.CarbonElevated
 import com.example.ui.theme.CyberCyan
@@ -157,7 +158,8 @@ fun CryptoScreen(
                 }
                 jwtAudit?.let { audit ->
                     item {
-                        CyberCard {
+                        StaggeredCyberReveal(index = 0) {
+                            CyberCard {
                             Text(
                                 text = "Temuan Keamanan Token (${audit.algorithm})",
                                 style = MaterialTheme.typography.titleSmall,
@@ -187,6 +189,7 @@ fun CryptoScreen(
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                             }
+                        }
                         }
                     }
                     if (audit.validStructure) {
@@ -233,15 +236,17 @@ fun CryptoScreen(
                     }
                 }
                 item {
-                    CyberCard {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            CopyableMonoBlock("SHA-256", hashOutput.sha256, onCopied)
-                            CopyableMonoBlock("SHA-512", hashOutput.sha512, onCopied)
-                            hashOutput.hmacSha256?.let { hmac ->
-                                CopyableMonoBlock("HMAC-SHA256", hmac, onCopied)
+                    StaggeredCyberReveal(index = 0) {
+                        CyberCard {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                CopyableMonoBlock("SHA-256", hashOutput.sha256, onCopied)
+                                CopyableMonoBlock("SHA-512", hashOutput.sha512, onCopied)
+                                hashOutput.hmacSha256?.let { hmac ->
+                                    CopyableMonoBlock("HMAC-SHA256", hmac, onCopied)
+                                }
+                                CopyableMonoBlock("SHA-1 (Legacy)", hashOutput.sha1, onCopied)
+                                CopyableMonoBlock("MD5 (Legacy)", hashOutput.md5, onCopied)
                             }
-                            CopyableMonoBlock("SHA-1 (Legacy)", hashOutput.sha1, onCopied)
-                            CopyableMonoBlock("MD5 (Legacy)", hashOutput.md5, onCopied)
                         }
                     }
                 }
