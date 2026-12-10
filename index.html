@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qwer — Konsol Keamanan Siber Berizin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070B12;
+      --surface: #0D1420;
+      --elevated: #141E30;
+      --border: #22314A;
+      --emerald: #00E5A3;
+      --cyan: #38BDF8;
+      --amber: #F59E0B;
+      --crimson: #FF4D6D;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(0, 229, 163, 0.08), transparent 40%),
+                  radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.08), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 1060px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0,229,163,0.18), rgba(56,189,248,0.18));
+      border: 1px solid rgba(0,229,163,0.45);
+      display: grid; place-items: center;
+      font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; color: var(--emerald);
+    }
+    h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+    .roe-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600;
+      color: var(--emerald); background: rgba(0,229,163,0.12);
+      border: 1px solid rgba(0,229,163,0.4); border-radius: 999px; padding: 7px 14px;
+    }
+    .hero {
+      margin-top: 28px; padding: 28px; border-radius: 20px;
+      background: linear-gradient(145deg, var(--surface), #0A101A);
+      border: 1px solid var(--border);
+    }
+    .hero h2 { font-size: clamp(1.6rem, 3.2vw, 2.35rem); margin-bottom: 10px; }
+    .hero p { color: var(--muted); max-width: 720px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 14px;
+      cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease, opacity .15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--emerald); color: #051014; }
+    .btn-secondary { background: var(--elevated); color: var(--cyan); border: 1px solid var(--border); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px; margin-top: 24px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px;
+    }
+    .card h3 { font-size: 16px; color: var(--emerald); margin-bottom: 6px; }
+    .card p { font-size: 13.5px; color: var(--muted); }
+    .workbench {
+      margin-top: 28px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+    .tab-btn {
+      background: var(--elevated); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(0,229,163,0.16); color: var(--emerald); border-color: rgba(0,229,163,0.5);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    label { display: block; font-size: 12.5px; color: var(--cyan); margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; }
+    input, textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px;
+      margin-bottom: 12px;
+    }
+    pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: var(--emerald); overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px;
+      font-family: 'JetBrains Mono', monospace; font-weight: 600; margin-right: 6px;
+    }
+    .badge-pass { background: rgba(0,229,163,0.15); color: var(--emerald); }
+    .badge-warn { background: rgba(245,158,11,0.16); color: var(--amber); }
+    .badge-crit { background: rgba(255,77,109,0.16); color: var(--crimson); }
+    footer {
+      margin-top: 36px; text-align: center; font-size: 12.5px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">Q</div>
+        <div>
+          <h1 style="font-size: 19px;">QWER // Cyber Defense</h1>
+          <div style="font-size: 12.5px; color: var(--cyan);">Konsol Keamanan Siber Berizin Tingkat Lanjut</div>
+        </div>
+      </div>
+      <div class="roe-pill">AUTHORIZED DIAGNOSTIC CONSOLE</div>
+    </header>
+
+    <section class="hero">
+      <h2>Audit Keamanan Web, DNS &amp; Kriptografi dalam Satu Konsol</h2>
+      <p>
+        Aplikasi Android <strong>Qwer</strong> dirancang untuk auditor keamanan dan profesional berizin guna memeriksa postur TLS X.509, header OWASP, deteksi WAF &amp; tech stack, CORS preflight, API endpoint prober, subdomain CT-Log, RDAP, serta lab kriptografi.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#web-lab">Buka Web Lab Interaktif</a>
+        <a class="btn btn-secondary" href="#apk-guide">Panduan Unduh APK dari GitHub</a>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Matriks Skor 5-Dimensi</h3>
+          <p>Penilaian terukur untuk TLS Transport, Header OWASP, CORS, WAF/Stack, dan Surface Exposure.</p>
+        </div>
+        <div class="card">
+          <h3>WAF, CORS &amp; API Prober</h3>
+          <p>Deteksi Cloudflare/AWS/Akamai, uji pantulan Origin CORS, dan inspeksi endpoint API secara langsung.</p>
+        </div>
+        <div class="card">
+          <h3>DNS DoH, CT-Log &amp; RDAP</h3>
+          <p>Audit SPF/DMARC/CAA, penemuan subdomain crt.sh, kepemilikan RDAP, dan probe port TCP berizin.</p>
+        </div>
+        <div class="card">
+          <h3>Lab Kripto &amp; Brankas Tren</h3>
+          <p>Auditor JWT (deteksi alg=none), SHA-256/512, entropi CSPRNG, serta grafik tren skor historis.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="workbench" id="web-lab">
+      <h2>QWER Web Security Workbench</h2>
+      <p style="font-size: 13.5px; color: var(--muted); margin-top: 4px;">
+        Jalankan diagnostik langsung dari browser menggunakan Web Crypto API dan Cloudflare DNS-over-HTTPS (DoH).
+      </p>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('dns', this)">Audit DNS (DoH)</button>
+        <button class="tab-btn" onclick="switchTab('jwt', this)">Auditor JWT</button>
+        <button class="tab-btn" onclick="switchTab('hash', this)">Hash SHA-256/512</button>
+      </div>
+
+      <div id="panel-dns" class="panel active">
+        <label for="dnsDomain">DOMAIN TARGET BERIZIN</label>
+        <input id="dnsDomain" type="text" value="qwer.dev" placeholder="contoh: qwer.dev" />
+        <button class="btn btn-primary" onclick="runDohAudit()">Resolusi DNS &amp; Audit SPF/DMARC</button>
+        <div id="dnsBadges" style="margin: 14px 0 8px;"></div>
+        <pre id="dnsOutput">Klik tombol di atas untuk memeriksa catatan A, MX, NS, TXT (SPF), dan DMARC secara langsung.</pre>
+      </div>
+
+      <div id="panel-jwt" class="panel">
+        <label for="jwtInput">TOKEN JWT</label>
+        <textarea id="jwtInput" rows="3">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJxd2VyLWFkbWluIiwiaXNzIjoicXdlci5kZXYiLCJyb2xlIjoiYXVkaXRvciJ9.signature</textarea>
+        <button class="btn btn-primary" onclick="auditJwt()">Audit Klaim &amp; Keamanan JWT</button>
+        <div id="jwtBadges" style="margin: 14px 0 8px;"></div>
+        <pre id="jwtOutput"></pre>
+      </div>
+
+      <div id="panel-hash" class="panel">
+        <label for="hashText">TEKS / PAYLOAD</label>
+        <input id="hashText" type="text" value="qwer-security-payload" oninput="computeHashes()" />
+        <pre id="hashOutput"></pre>
+      </div>
+    </section>
+
+    <section class="card" id="apk-guide" style="margin-top: 24px; padding: 22px;">
+      <h3>Cara Mendapatkan File APK Android Qwer</h3>
+      <p style="margin-top: 8px;">
+        Repositori GitHub Anda sudah dilengkapi workflow otomatis <code>.github/workflows/android-apk.yml</code>. Buka tab <strong>Actions</strong> di repositori GitHub Anda, pilih run terbaru yang berstatus sukses, lalu unduh artefak <strong>qwer-debug-apk</strong> untuk dipasang di perangkat Android.
+      </p>
+    </section>
+
+    <footer>
+      Qwer Cyber Defense • Digunakan khusus untuk pengujian keamanan sistem yang telah memiliki izin resmi (Rules of Engagement).
+    </footer>
+  </div>
+
+  <script>
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function queryDoh(name, type) {
+      const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`, {
+        headers: { 'Accept': 'application/dns-json' }
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    async function runDohAudit() {
+      const domain = document.getElementById('dnsDomain').value.trim().replace(/^https?:\/\//, '').split('/')[0];
+      const out = document.getElementById('dnsOutput');
+      const badges = document.getElementById('dnsBadges');
+      if (!domain || !domain.includes('.')) {
+        out.textContent = 'Masukkan nama domain yang valid (contoh: qwer.dev).';
+        return;
+      }
+      out.textContent = 'Mengambil catatan DNS-over-HTTPS untuk ' + domain + '...';
+      badges.innerHTML = '';
+      try {
+        const [a, mx, txt, caa, dmarc] = await Promise.all([
+          queryDoh(domain, 'A'),
+          queryDoh(domain, 'MX'),
+          queryDoh(domain, 'TXT'),
+          queryDoh(domain, 'CAA'),
+          queryDoh('_dmarc.' + domain, 'TXT')
+        ]);
+        const txtVals = (txt.Answer || []).map(x => x.data);
+        const hasSpf = txtVals.some(t => t.toLowerCase().includes('v=spf1'));
+        const hasDmarc = (dmarc.Answer || []).some(x => x.data.toLowerCase().includes('v=dmarc1'));
+        const hasCaa = (caa.Answer || []).length > 0;
+
+        badges.innerHTML =
+          `<span class="badge ${hasSpf ? 'badge-pass' : 'badge-warn'}">SPF: ${hasSpf ? 'AKTIF' : 'TIDAK ADA'}</span>` +
+          `<span class="badge ${hasDmarc ? 'badge-pass' : 'badge-warn'}">DMARC: ${hasDmarc ? 'AKTIF' : 'TIDAK ADA'}</span>` +
+          `<span class="badge ${hasCaa ? 'badge-pass' : 'badge-warn'}">CAA: ${hasCaa ? 'AKTIF' : 'TIDAK ADA'}</span>`;
+
+        const lines = [];
+        [['A', a], ['MX', mx], ['TXT', txt], ['CAA', caa], ['DMARC', dmarc]].forEach(([label, data]) => {
+          (data.Answer || []).forEach(ans => {
+            lines.push(`[${label}] ${ans.data} (TTL ${ans.TTL}s)`);
+          });
+        });
+        out.textContent = lines.length ? lines.join('\n') : 'Tidak ada record DNS publik yang ditemukan.';
+      } catch (e) {
+        out.textContent = 'Gagal melakukan kueri DoH: ' + e.message;
+      }
+    }
+
+    function decodeB64Url(str) {
+      const b64 = str.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(str.length / 4) * 4, '=');
+      return decodeURIComponent(escape(atob(b64)));
+    }
+
+    function auditJwt() {
+      const raw = document.getElementById('jwtInput').value.trim();
+      const out = document.getElementById('jwtOutput');
+      const badges = document.getElementById('jwtBadges');
+      const parts = raw.split('.');
+      if (parts.length < 2) {
+        badges.innerHTML = '<span class="badge badge-crit">FORMAT TIDAK VALID</span>';
+        out.textContent = 'Token JWT harus memiliki format header.payload.signature';
+        return;
+      }
+      try {
+        const header = JSON.parse(decodeB64Url(parts[0]));
+        const payload = JSON.parse(decodeB64Url(parts[1]));
+        const alg = String(header.alg || 'none');
+        const hasExp = Object.prototype.hasOwnProperty.call(payload, 'exp');
+        let html = '';
+        if (alg.toLowerCase() === 'none') html += '<span class="badge badge-crit">KRITIS: alg=none</span>';
+        else html += `<span class="badge badge-pass">ALG: ${alg}</span>`;
+        if (!hasExp) html += '<span class="badge badge-warn">TANPA EXP</span>';
+        else html += '<span class="badge badge-pass">EXP TERSEDIA</span>';
+        badges.innerHTML = html;
+        out.textContent = 'HEADER:\n' + JSON.stringify(header, null, 2) + '\n\nPAYLOAD:\n' + JSON.stringify(payload, null, 2);
+      } catch (e) {
+        badges.innerHTML = '<span class="badge badge-crit">DECODE ERROR</span>';
+        out.textContent = e.message;
+      }
+    }
+
+    async function digestHex(algo, text) {
+      const buf = await crypto.subtle.digest(algo, new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function computeHashes() {
+      const text = document.getElementById('hashText').value;
+      const [s256, s512] = await Promise.all([digestHex('SHA-256', text), digestHex('SHA-512', text)]);
+      document.getElementById('hashOutput').textContent = `SHA-256:\n${s256}\n\nSHA-512:\n${s512}`;
+    }
+
+    auditJwt();
+    computeHashes();
+  </script>
+</body>
+</html>

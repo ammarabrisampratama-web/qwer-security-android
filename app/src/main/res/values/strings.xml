@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Qwer</string>
+    <string name="nav_audit">Audit Web</string>
+    <string name="nav_recon">Recon DNS</string>
+    <string name="nav_crypto">Lab Kripto</string>
+    <string name="nav_vault">Brankas</string>
+    <string name="brand_header">QWER // Cyber Defense</string>
+    <string name="brand_subtitle">Konsol Audit Keamanan Berizin Tingkat Lanjut</string>
+    <string name="roe_badge_authorized">LINGKUP BERIZIN AKTIF</string>
+    <string name="roe_badge_locked">KONFIRMASI IZIN DIPERLUKAN</string>
+    <string name="roe_dialog_title">Otorisasi Rules of Engagement (RoE)</string>
+    <string name="roe_dialog_body">Aplikasi Qwer hanya boleh digunakan untuk mengaudit sistem web, domain, atau jaringan yang Anda miliki atau memiliki izin tertulis resmi untuk diuji. Semua pemeriksaan bersifat diagnostik non-destruktif (HTTP/TLS, DNS-over-HTTPS, dan probe port standar).</string>
+    <string name="roe_confirm_button">Saya Konfirmasi Izin Resmi</string>
+    <string name="roe_cancel_button">Batal</string>
+    <string name="target_url_label">Target URL / Domain Web (cth: qwer.id)</string>
+    <string name="scan_web_button">Jalankan Audit Web</string>
+    <string name="scanning_web">Mengaudit TLS, Header OWASP &amp; HTTP…</string>
+    <string name="save_to_vault">Simpan ke Brankas</string>
+    <string name="share_report">Bagikan Laporan</string>
+    <string name="recon_dns_button">Resolusi DNS &amp; Audit Email</string>
+    <string name="recon_port_button">Probe Port TCP Berizin</string>
+    <string name="crypto_jwt_tab">JWT</string>
+    <string name="crypto_hash_tab">Hash/HMAC</string>
+    <string name="crypto_pass_tab">Entropi</string>
+    <string name="crypto_codec_tab">Codec</string>
+    <string name="vault_empty_title">Brankas Audit Masih Kosong</string>
+    <string name="vault_empty_desc">Jalankan Audit Web atau Recon DNS pada target berizin, lalu simpan hasilnya di sini sebagai dokumentasi postur keamanan.</string>
+</resources>
