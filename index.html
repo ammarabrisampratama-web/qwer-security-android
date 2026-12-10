@@ -6,7 +6,7 @@
   <title>Qwer — Konsol Keamanan Siber Berizin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #070B12;
@@ -17,293 +17,1047 @@
       --cyan: #38BDF8;
       --amber: #F59E0B;
       --crimson: #FF4D6D;
+      --orange: #FF7B54;
       --text: #F1F5F9;
-      --muted: #94A3B8;
+      --secondary: #94A3B8;
+      --muted: #64748B;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 15% 10%, rgba(0, 229, 163, 0.08), transparent 40%),
-                  radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.08), transparent 40%),
-                  var(--bg);
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(0, 229, 163, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(56, 189, 248, 0.08), transparent 36%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.5;
+      padding-bottom: 84px;
       min-height: 100vh;
     }
-    .container { max-width: 1060px; margin: 0 auto; padding: 28px 20px 64px; }
-    header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--border);
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo-badge {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: linear-gradient(135deg, rgba(0,229,163,0.18), rgba(56,189,248,0.18));
-      border: 1px solid rgba(0,229,163,0.45);
-      display: grid; place-items: center;
-      font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; color: var(--emerald);
-    }
-    h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
-    .roe-pill {
-      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600;
-      color: var(--emerald); background: rgba(0,229,163,0.12);
-      border: 1px solid rgba(0,229,163,0.4); border-radius: 999px; padding: 7px 14px;
-    }
-    .hero {
-      margin-top: 28px; padding: 28px; border-radius: 20px;
-      background: linear-gradient(145deg, var(--surface), #0A101A);
+    h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .app-shell { max-width: 780px; margin: 0 auto; padding: 14px 16px 28px; }
+
+    /* Hero Banner */
+    .hero-banner {
+      position: relative;
+      border-radius: 22px;
       border: 1px solid var(--border);
+      padding: 18px;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(7,11,18,0.45) 0%, rgba(7,11,18,0.95) 100%),
+        repeating-linear-gradient(90deg, rgba(0,229,163,0.05) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(0deg, rgba(56,189,248,0.05) 0 1px, transparent 1px 28px),
+        linear-gradient(135deg, #0B192C 0%, #070B12 100%);
+      margin-bottom: 14px;
     }
-    .hero h2 { font-size: clamp(1.6rem, 3.2vw, 2.35rem); margin-bottom: 10px; }
-    .hero p { color: var(--muted); max-width: 720px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .roe-pill {
+      display: inline-flex; align-items: center; gap: 7px; align-self: flex-start;
+      padding: 7px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      font-family: 'JetBrains Mono', monospace; cursor: pointer; border: 1px solid;
+      transition: all .2s ease;
+    }
+    .roe-pill.locked { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.55); }
+    .roe-pill.active { background: rgba(0,229,163,0.16); color: var(--emerald); border-color: rgba(0,229,163,0.55); }
+    .hero-title { font-size: 24px; font-weight: 700; color: var(--text); }
+    .hero-sub { font-size: 12.5px; color: var(--cyan); }
+
+    /* Cards & Inputs */
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(34, 49, 74, 0.75);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card.highlight-emerald { border-color: rgba(0,229,163,0.45); }
+    .card.highlight-cyan { border-color: rgba(56,189,248,0.45); }
+    .card.highlight-crimson { border-color: rgba(255,77,109,0.65); }
+    .card-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-desc { font-size: 13px; color: var(--secondary); margin-bottom: 12px; }
+
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    input, textarea, select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px;
+      font-family: 'JetBrains Mono', monospace; font-size: 13px; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--emerald); }
+
+    .chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 12px; scrollbar-width: none; }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+      background: var(--elevated); color: var(--secondary); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 11px; font-size: 12px; font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+    }
+    .chip.selected { background: rgba(0,229,163,0.18); color: var(--emerald); border-color: rgba(0,229,163,0.5); }
+    .chip.custom { color: var(--cyan); }
+    .chip .del-x { opacity: 0.7; font-weight: 700; margin-left: 2px; }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 14px;
-      cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease, opacity .15s ease;
+      flex: 1; min-height: 46px; border-radius: 12px; border: none; font-weight: 700;
+      font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 14px; transition: opacity .15s ease, transform .1s ease;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--emerald); color: #051014; }
-    .btn-secondary { background: var(--elevated); color: var(--cyan); border: 1px solid var(--border); }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px; margin-top: 24px;
-    }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px;
-    }
-    .card h3 { font-size: 16px; color: var(--emerald); margin-bottom: 6px; }
-    .card p { font-size: 13.5px; color: var(--muted); }
-    .workbench {
-      margin-top: 28px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 24px;
-    }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
-    .tab-btn {
-      background: var(--elevated); color: var(--muted); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .tab-btn.active {
-      background: rgba(0,229,163,0.16); color: var(--emerald); border-color: rgba(0,229,163,0.5);
-    }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    label { display: block; font-size: 12.5px; color: var(--cyan); margin-bottom: 6px; font-family: 'JetBrains Mono', monospace; }
-    input, textarea {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 11px 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px;
-      margin-bottom: 12px;
-    }
-    pre {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
-      color: var(--emerald); overflow-x: auto; white-space: pre-wrap; word-break: break-word;
-    }
+    .btn-emerald { background: var(--emerald); color: var(--bg); }
+    .btn-cyan { background: var(--cyan); color: var(--bg); }
+    .btn-elevated { background: var(--elevated); color: var(--emerald); border: 1px solid var(--border); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-icon { flex: 0 0 46px; width: 46px; height: 46px; padding: 0; background: var(--elevated); color: var(--emerald); border: 1px solid var(--border); }
+
+    /* Badges & Metrics */
     .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px;
-      font-family: 'JetBrains Mono', monospace; font-weight: 600; margin-right: 6px;
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 10.5px;
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; border: 1px solid transparent;
     }
-    .badge-pass { background: rgba(0,229,163,0.15); color: var(--emerald); }
-    .badge-warn { background: rgba(245,158,11,0.16); color: var(--amber); }
-    .badge-crit { background: rgba(255,77,109,0.16); color: var(--crimson); }
-    footer {
-      margin-top: 36px; text-align: center; font-size: 12.5px; color: var(--muted);
+    .sev-PASS { background: rgba(0,229,163,0.16); color: var(--emerald); border-color: rgba(0,229,163,0.45); }
+    .sev-LOW { background: rgba(56,189,248,0.16); color: var(--cyan); border-color: rgba(56,189,248,0.45); }
+    .sev-MEDIUM { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.45); }
+    .sev-HIGH { background: rgba(255,123,84,0.16); color: var(--orange); border-color: rgba(255,123,84,0.45); }
+    .sev-CRITICAL { background: rgba(255,77,109,0.16); color: var(--crimson); border-color: rgba(255,77,109,0.45); }
+
+    .metric-chip {
+      display: inline-block; background: var(--elevated); border-radius: 6px;
+      padding: 4px 8px; font-size: 11px; font-family: 'JetBrains Mono', monospace; margin-right: 6px; margin-top: 6px;
+    }
+
+    /* Score Ring & Matrix */
+    .overview-flex { display: flex; align-items: center; gap: 16px; }
+    .matrix-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 10px; }
+    .matrix-bars { flex: 1; min-width: 210px; display: flex; flex-direction: column; gap: 9px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 11.5px; font-family: 'JetBrains Mono', monospace; margin-bottom: 3px; }
+    .bar-track { height: 6px; background: var(--elevated); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width .5s ease; }
+
+    /* Mono Code Block */
+    .mono-block {
+      background: var(--bg); border: 1px solid rgba(34,49,74,0.7); border-radius: 12px;
+      padding: 10px 12px; margin-top: 8px;
+    }
+    .mono-block-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .mono-block-label { font-size: 11px; color: var(--cyan); font-family: 'JetBrains Mono', monospace; }
+    .copy-btn {
+      background: transparent; border: none; color: var(--secondary); cursor: pointer;
+      font-size: 11px; font-family: 'JetBrains Mono', monospace; padding: 3px 6px; border-radius: 6px;
+    }
+    .copy-btn:hover { background: var(--elevated); color: var(--emerald); }
+    .mono-block pre {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text);
+      white-space: pre-wrap; word-break: break-all;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(13, 20, 32, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: center;
+    }
+    .bottom-nav-inner {
+      width: 100%; max-width: 780px; display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .nav-item {
+      background: transparent; border: none; color: var(--secondary);
+      padding: 10px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer; position: relative;
+    }
+    .nav-item.active { color: var(--emerald); }
+    .nav-pill {
+      padding: 3px 14px; border-radius: 999px; font-size: 16px; line-height: 1.2;
+    }
+    .nav-item.active .nav-pill { background: var(--elevated); }
+    .vault-count {
+      position: absolute; top: 6px; right: calc(50% - 22px);
+      background: var(--emerald); color: var(--bg); font-size: 10px; font-weight: 700;
+      border-radius: 999px; padding: 1px 6px; font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 7, 12, 0.8); backdrop-filter: blur(4px);
+      display: none; place-items: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      max-width: 440px; width: 100%; background: var(--surface); border: 1px solid var(--emerald);
+      border-radius: 20px; padding: 22px;
+    }
+
+    .toast {
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      background: var(--elevated); color: var(--emerald); border: 1px solid var(--emerald);
+      padding: 9px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      display: none; z-index: 120; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .kv-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 3px 0; }
+    .kv-k { color: var(--muted); }
+    .kv-v { color: var(--text); font-family: 'JetBrains Mono', monospace; text-align: right; word-break: break-word; }
+    .subdomain-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .sub-pill {
+      background: var(--bg); border: 1px solid var(--border); color: var(--cyan);
+      border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-family: 'JetBrains Mono', monospace; cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="logo-badge">Q</div>
+  <div class="app-shell">
+    <!-- TAB 1: AUDIT WEB -->
+    <section id="page-audit" class="tab-page active">
+      <div class="hero-banner">
+        <button id="roePill" class="roe-pill locked" onclick="openRoeModal()">
+          <span id="roePillText">KONFIRMASI IZIN DIPERLUKAN</span>
+        </button>
         <div>
-          <h1 style="font-size: 19px;">QWER // Cyber Defense</h1>
-          <div style="font-size: 12.5px; color: var(--cyan);">Konsol Keamanan Siber Berizin Tingkat Lanjut</div>
+          <div class="hero-title">QWER // Cyber Defense</div>
+          <div class="hero-sub">Konsol Audit Keamanan Berizin Tingkat Lanjut</div>
         </div>
       </div>
-      <div class="roe-pill">AUTHORIZED DIAGNOSTIC CONSOLE</div>
-    </header>
 
-    <section class="hero">
-      <h2>Audit Keamanan Web, DNS &amp; Kriptografi dalam Satu Konsol</h2>
-      <p>
-        Aplikasi Android <strong>Qwer</strong> dirancang untuk auditor keamanan dan profesional berizin guna memeriksa postur TLS X.509, header OWASP, deteksi WAF &amp; tech stack, CORS preflight, API endpoint prober, subdomain CT-Log, RDAP, serta lab kriptografi.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#web-lab">Buka Web Lab Interaktif</a>
-        <a class="btn btn-secondary" href="#apk-guide">Panduan Unduh APK dari GitHub</a>
+      <div class="card highlight-cyan">
+        <div class="card-title">Target Audit Web Berizin</div>
+        <div class="card-desc">Inspeksi DNS/CAA, RDAP kepemilikan, uji CORS &amp; keterjangkauan HTTP, Ringkasan Eksekutif, serta API Endpoint Prober.</div>
+        <div class="input-row">
+          <input id="auditTargetInput" type="text" value="qwer.dev" placeholder="Target URL / Domain Web (cth: qwer.dev)" />
+          <button class="btn btn-icon" title="Simpan Domain Kustom" onclick="saveCustomPreset()">+</button>
+        </div>
+        <div id="presetChips" class="chips-scroll"></div>
+        <button id="runAuditBtn" class="btn btn-emerald" style="width:100%;" onclick="runWebAudit()">
+          Jalankan Audit Web
+        </button>
       </div>
 
-      <div class="grid">
-        <div class="card">
-          <h3>Matriks Skor 5-Dimensi</h3>
-          <p>Penilaian terukur untuk TLS Transport, Header OWASP, CORS, WAF/Stack, dan Surface Exposure.</p>
+      <!-- API Endpoint Prober -->
+      <div class="card highlight-cyan">
+        <div class="card-title">Inspektor Endpoint API &amp; CORS/CSP</div>
+        <div class="card-desc">Uji rute API spesifik pada target untuk memeriksa status HTTP, latensi, dan kebijakan CORS browser.</div>
+        <input id="apiPathInput" type="text" value="/.well-known/security.txt" placeholder="/api/health" style="margin-bottom:10px;" />
+        <div class="btn-row" style="align-items:center;">
+          <button class="chip selected api-m" onclick="setApiMethod('GET', this)">GET</button>
+          <button class="chip api-m" onclick="setApiMethod('HEAD', this)">HEAD</button>
+          <button class="chip api-m" onclick="setApiMethod('OPTIONS', this)">OPTIONS</button>
+          <button class="btn btn-cyan" style="flex:1.4;" onclick="runApiProbe()">Uji API</button>
         </div>
+        <div id="apiProbeOut"></div>
+      </div>
+
+      <div id="auditResultArea">
         <div class="card">
-          <h3>WAF, CORS &amp; API Prober</h3>
-          <p>Deteksi Cloudflare/AWS/Akamai, uji pantulan Origin CORS, dan inspeksi endpoint API secara langsung.</p>
-        </div>
-        <div class="card">
-          <h3>DNS DoH, CT-Log &amp; RDAP</h3>
-          <p>Audit SPF/DMARC/CAA, penemuan subdomain crt.sh, kepemilikan RDAP, dan probe port TCP berizin.</p>
-        </div>
-        <div class="card">
-          <h3>Lab Kripto &amp; Brankas Tren</h3>
-          <p>Auditor JWT (deteksi alg=none), SHA-256/512, entropi CSPRNG, serta grafik tren skor historis.</p>
+          <div class="card-title">Konsol QWER Siap Beroperasi</div>
+          <div class="card-desc" style="margin-bottom:0;">
+            Masukkan domain kustom Anda atau pilih preset <strong>qwer.dev</strong> lalu tekan <strong>Jalankan Audit Web</strong> untuk melihat Matriks Skor 5-Dimensi &amp; Ringkasan Eksekutif.
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="workbench" id="web-lab">
-      <h2>QWER Web Security Workbench</h2>
-      <p style="font-size: 13.5px; color: var(--muted); margin-top: 4px;">
-        Jalankan diagnostik langsung dari browser menggunakan Web Crypto API dan Cloudflare DNS-over-HTTPS (DoH).
-      </p>
+    <!-- TAB 2: RECON DNS -->
+    <section id="page-recon" class="tab-page">
+      <div class="card highlight-cyan">
+        <div class="card-title">Recon DNS, CT-Log Subdomain &amp; RDAP</div>
+        <div class="card-desc">Mengaudit DoH (SPF/DMARC/CAA), menemukan subdomain publik via Certificate Transparency, dan lookup kepemilikan RDAP.</div>
+        <input id="reconDomainInput" type="text" value="qwer.dev" placeholder="Domain Target (cth: qwer.dev)" style="margin-bottom:12px;" />
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="btn btn-cyan" onclick="runDnsRecon()">Audit DNS</button>
+          <button class="btn btn-emerald" onclick="runCtSubdomains()">Subdomain CT</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="runRdapLookup()">RDAP Domain</button>
+          <button class="btn btn-elevated" onclick="saveReconToVault()">Simpan ke Brankas</button>
+        </div>
+      </div>
+      <div id="rdapOut"></div>
+      <div id="ctOut"></div>
+      <div id="dnsOut"></div>
+    </section>
 
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('dns', this)">Audit DNS (DoH)</button>
-        <button class="tab-btn" onclick="switchTab('jwt', this)">Auditor JWT</button>
-        <button class="tab-btn" onclick="switchTab('hash', this)">Hash SHA-256/512</button>
+    <!-- TAB 3: LAB KRIPTO -->
+    <section id="page-crypto" class="tab-page">
+      <div class="chips-scroll" style="padding-top:2px;">
+        <button class="chip selected crypto-tab" onclick="switchCrypto('jwt', this)">JWT</button>
+        <button class="chip crypto-tab" onclick="switchCrypto('hash', this)">Hash / HMAC</button>
+        <button class="chip crypto-tab" onclick="switchCrypto('entropy', this)">Entropi</button>
+        <button class="chip crypto-tab" onclick="switchCrypto('codec', this)">Codec</button>
       </div>
 
-      <div id="panel-dns" class="panel active">
-        <label for="dnsDomain">DOMAIN TARGET BERIZIN</label>
-        <input id="dnsDomain" type="text" value="qwer.dev" placeholder="contoh: qwer.dev" />
-        <button class="btn btn-primary" onclick="runDohAudit()">Resolusi DNS &amp; Audit SPF/DMARC</button>
-        <div id="dnsBadges" style="margin: 14px 0 8px;"></div>
-        <pre id="dnsOutput">Klik tombol di atas untuk memeriksa catatan A, MX, NS, TXT (SPF), dan DMARC secara langsung.</pre>
+      <div id="crypto-jwt" class="crypto-panel">
+        <div class="card highlight-emerald">
+          <div class="card-title">JWT Security &amp; Claim Auditor</div>
+          <div class="card-desc">Mendekode Header/Payload Base64URL secara lokal dan mendeteksi kerentanan alg=none, exp hilang, atau data sensitif.</div>
+          <textarea id="jwtInput" rows="3" oninput="auditJwt()">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJxd2VyLWFkbWluIiwiaXNzIjoicXdlci5kZXYiLCJyb2xlIjoiYXVkaXRvciIsImlhdCI6MTc2MDAwMDAwMH0.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk</textarea>
+        </div>
+        <div id="jwtOut"></div>
       </div>
 
-      <div id="panel-jwt" class="panel">
-        <label for="jwtInput">TOKEN JWT</label>
-        <textarea id="jwtInput" rows="3">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJxd2VyLWFkbWluIiwiaXNzIjoicXdlci5kZXYiLCJyb2xlIjoiYXVkaXRvciJ9.signature</textarea>
-        <button class="btn btn-primary" onclick="auditJwt()">Audit Klaim &amp; Keamanan JWT</button>
-        <div id="jwtBadges" style="margin: 14px 0 8px;"></div>
-        <pre id="jwtOutput"></pre>
+      <div id="crypto-hash" class="crypto-panel" style="display:none;">
+        <div class="card highlight-cyan">
+          <div class="card-title">Generator Hash Kriptografi &amp; HMAC-SHA256</div>
+          <input id="hashInput" type="text" value="qwer-security-payload" placeholder="Payload masukan" oninput="computeAllHashes()" style="margin-bottom:10px;" />
+          <input id="hmacSecret" type="text" value="qwer-hmac-key" placeholder="Secret Key HMAC-SHA256 (opsional)" oninput="computeAllHashes()" />
+        </div>
+        <div class="card" id="hashOut"></div>
       </div>
 
-      <div id="panel-hash" class="panel">
-        <label for="hashText">TEKS / PAYLOAD</label>
-        <input id="hashText" type="text" value="qwer-security-payload" oninput="computeHashes()" />
-        <pre id="hashOutput"></pre>
+      <div id="crypto-entropy" class="crypto-panel" style="display:none;">
+        <div class="card highlight-emerald">
+          <div class="card-title">Audit Entropi Sandi &amp; CSPRNG Generator</div>
+          <input id="passInput" type="text" value="Qwer!2026#CyberSec" oninput="auditPassword()" style="margin-bottom:10px;" />
+          <button class="btn btn-emerald" style="width:100%;" onclick="generateSecurePass()">Buat Token 24-Char CSPRNG</button>
+        </div>
+        <div class="card" id="passOut"></div>
+      </div>
+
+      <div id="crypto-codec" class="crypto-panel" style="display:none;">
+        <div class="card highlight-cyan">
+          <div class="card-title">Security Payload Encoder / Decoder</div>
+          <div class="chips-scroll" style="padding:6px 0 10px;">
+            <button class="chip selected codec-m" onclick="setCodecMode('BASE64', this)">BASE64</button>
+            <button class="chip codec-m" onclick="setCodecMode('URL', this)">URL</button>
+            <button class="chip codec-m" onclick="setCodecMode('HEX', this)">HEX</button>
+          </div>
+          <textarea id="codecInput" rows="2">QWER-Authorized-Pentest-Scope</textarea>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn btn-cyan" onclick="runCodec(true)">Encode</button>
+            <button class="btn btn-outline" onclick="runCodec(false)">Decode</button>
+          </div>
+          <div id="codecOut"></div>
+        </div>
       </div>
     </section>
 
-    <section class="card" id="apk-guide" style="margin-top: 24px; padding: 22px;">
-      <h3>Cara Mendapatkan File APK Android Qwer</h3>
-      <p style="margin-top: 8px;">
-        Repositori GitHub Anda sudah dilengkapi workflow otomatis <code>.github/workflows/android-apk.yml</code>. Buka tab <strong>Actions</strong> di repositori GitHub Anda, pilih run terbaru yang berstatus sukses, lalu unduh artefak <strong>qwer-debug-apk</strong> untuk dipasang di perangkat Android.
-      </p>
+    <!-- TAB 4: BRANKAS -->
+    <section id="page-vault" class="tab-page">
+      <div id="vaultContent"></div>
     </section>
-
-    <footer>
-      Qwer Cyber Defense • Digunakan khusus untuk pengujian keamanan sistem yang telah memiliki izin resmi (Rules of Engagement).
-    </footer>
   </div>
 
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" onclick="switchPage('audit', this)">
+        <span class="nav-pill">🛡️</span>
+        <span>Audit Web</span>
+      </button>
+      <button class="nav-item" onclick="switchPage('recon', this)">
+        <span class="nav-pill">🌐</span>
+        <span>Recon DNS</span>
+      </button>
+      <button class="nav-item" onclick="switchPage('crypto', this)">
+        <span class="nav-pill">🔑</span>
+        <span>Lab Kripto</span>
+      </button>
+      <button class="nav-item" onclick="switchPage('vault', this)">
+        <span class="nav-pill">📁</span>
+        <span>Brankas</span>
+        <span id="vaultBadge" class="vault-count" style="display:none;">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- RoE Authorization Dialog -->
+  <div id="roeModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="color:var(--emerald); margin-bottom:8px;">Otorisasi Rules of Engagement (RoE)</h3>
+      <p style="font-size:13.5px; color:var(--secondary); margin-bottom:18px;">
+        Konsol Qwer hanya boleh digunakan untuk mengaudit sistem web, domain, atau jaringan yang Anda miliki atau memiliki izin tertulis resmi untuk diuji. Semua pemeriksaan bersifat diagnostik non-destruktif.
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="closeRoeModal()">Batal</button>
+        <button class="btn btn-emerald" onclick="confirmRoe()">Saya Konfirmasi Izin Resmi</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
   <script>
-    function switchTab(id, btn) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('panel-' + id).classList.add('active');
+    // State
+    let roeConfirmed = localStorage.getItem('qwer_roe') === '1';
+    let pendingAction = null;
+    let customTargets = JSON.parse(localStorage.getItem('qwer_custom_targets') || '[]');
+    let vaultReports = JSON.parse(localStorage.getItem('qwer_vault_reports') || '[]');
+    let apiMethod = 'GET';
+    let codecMode = 'BASE64';
+    let latestAudit = null;
+    let latestDns = null;
+    let latestRdap = null;
+    let latestCt = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    function copyText(label, value) {
+      navigator.clipboard.writeText(value).then(() => showToast(label + ' disalin ke clipboard.'));
+    }
+
+    function monoBlockHtml(label, value) {
+      const safe = String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const id = 'cp_' + Math.random().toString(36).slice(2, 9);
+      window.__copyStore = window.__copyStore || {};
+      window.__copyStore[id] = value;
+      return `<div class="mono-block">
+        <div class="mono-block-head">
+          <span class="mono-block-label">${label}</span>
+          <button class="copy-btn" onclick="copyText('${label}', window.__copyStore['${id}'])">SALIN</button>
+        </div>
+        <pre>${safe}</pre>
+      </div>`;
+    }
+
+    function updateRoeUi() {
+      const pill = document.getElementById('roePill');
+      const txt = document.getElementById('roePillText');
+      if (roeConfirmed) {
+        pill.className = 'roe-pill active';
+        txt.textContent = 'LINGKUP BERIZIN AKTIF';
+      } else {
+        pill.className = 'roe-pill locked';
+        txt.textContent = 'KONFIRMASI IZIN DIPERLUKAN';
+      }
+    }
+
+    function openRoeModal() {
+      if (roeConfirmed) {
+        roeConfirmed = false;
+        localStorage.setItem('qwer_roe', '0');
+        updateRoeUi();
+        showToast('Konfirmasi izin dicabut.');
+      } else {
+        document.getElementById('roeModal').classList.add('open');
+      }
+    }
+
+    function closeRoeModal() {
+      pendingAction = null;
+      document.getElementById('roeModal').classList.remove('open');
+    }
+
+    function confirmRoe() {
+      roeConfirmed = true;
+      localStorage.setItem('qwer_roe', '1');
+      updateRoeUi();
+      document.getElementById('roeModal').classList.remove('open');
+      const act = pendingAction;
+      pendingAction = null;
+      if (act) act(); else showToast('Lingkup berizin aktif.');
+    }
+
+    function requireRoe(fn) {
+      if (roeConfirmed) fn();
+      else { pendingAction = fn; document.getElementById('roeModal').classList.add('open'); }
+    }
+
+    function switchPage(page, btn) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
       btn.classList.add('active');
+      if (page === 'vault') renderVault();
+    }
+
+    function renderPresets() {
+      const defaults = ['qwer.dev', 'cloudflare.com', 'github.com', 'example.com'];
+      const current = document.getElementById('auditTargetInput').value.trim().toLowerCase();
+      const wrap = document.getElementById('presetChips');
+      let html = '';
+      customTargets.forEach(c => {
+        const sel = current === c ? 'selected' : '';
+        html += `<button class="chip custom ${sel}" onclick="selectPreset('${c}')">${c} <span class="del-x" onclick="event.stopPropagation(); removeCustomPreset('${c}')">×</span></button>`;
+      });
+      defaults.forEach(d => {
+        const sel = current === d ? 'selected' : '';
+        html += `<button class="chip ${sel}" onclick="selectPreset('${d}')">${d}</button>`;
+      });
+      wrap.innerHTML = html;
+    }
+
+    function selectPreset(val) {
+      document.getElementById('auditTargetInput').value = val;
+      document.getElementById('reconDomainInput').value = val;
+      renderPresets();
+    }
+
+    function saveCustomPreset() {
+      const raw = document.getElementById('auditTargetInput').value.trim().replace(/^https?:\/\//,'').split('/')[0].toLowerCase();
+      if (!raw || !raw.includes('.')) { showToast('Masukkan domain valid.'); return; }
+      if (!customTargets.includes(raw)) {
+        customTargets.unshift(raw);
+        localStorage.setItem('qwer_custom_targets', JSON.stringify(customTargets));
+        renderPresets();
+        showToast("Preset '" + raw + "' disimpan.");
+      }
+    }
+
+    function removeCustomPreset(val) {
+      customTargets = customTargets.filter(x => x !== val);
+      localStorage.setItem('qwer_custom_targets', JSON.stringify(customTargets));
+      renderPresets();
+    }
+
+    function cleanHost(input) {
+      return input.trim().replace(/^https?:\/\//i, '').split('/')[0].split(':')[0];
     }
 
     async function queryDoh(name, type) {
       const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`, {
         headers: { 'Accept': 'application/dns-json' }
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!res.ok) throw new Error('DoH HTTP ' + res.status);
       return await res.json();
     }
 
-    async function runDohAudit() {
-      const domain = document.getElementById('dnsDomain').value.trim().replace(/^https?:\/\//, '').split('/')[0];
-      const out = document.getElementById('dnsOutput');
-      const badges = document.getElementById('dnsBadges');
-      if (!domain || !domain.includes('.')) {
-        out.textContent = 'Masukkan nama domain yang valid (contoh: qwer.dev).';
-        return;
-      }
-      out.textContent = 'Mengambil catatan DNS-over-HTTPS untuk ' + domain + '...';
-      badges.innerHTML = '';
-      try {
-        const [a, mx, txt, caa, dmarc] = await Promise.all([
-          queryDoh(domain, 'A'),
-          queryDoh(domain, 'MX'),
-          queryDoh(domain, 'TXT'),
-          queryDoh(domain, 'CAA'),
-          queryDoh('_dmarc.' + domain, 'TXT')
-        ]);
-        const txtVals = (txt.Answer || []).map(x => x.data);
-        const hasSpf = txtVals.some(t => t.toLowerCase().includes('v=spf1'));
-        const hasDmarc = (dmarc.Answer || []).some(x => x.data.toLowerCase().includes('v=dmarc1'));
-        const hasCaa = (caa.Answer || []).length > 0;
-
-        badges.innerHTML =
-          `<span class="badge ${hasSpf ? 'badge-pass' : 'badge-warn'}">SPF: ${hasSpf ? 'AKTIF' : 'TIDAK ADA'}</span>` +
-          `<span class="badge ${hasDmarc ? 'badge-pass' : 'badge-warn'}">DMARC: ${hasDmarc ? 'AKTIF' : 'TIDAK ADA'}</span>` +
-          `<span class="badge ${hasCaa ? 'badge-pass' : 'badge-warn'}">CAA: ${hasCaa ? 'AKTIF' : 'TIDAK ADA'}</span>`;
-
-        const lines = [];
-        [['A', a], ['MX', mx], ['TXT', txt], ['CAA', caa], ['DMARC', dmarc]].forEach(([label, data]) => {
-          (data.Answer || []).forEach(ans => {
-            lines.push(`[${label}] ${ans.data} (TTL ${ans.TTL}s)`);
-          });
-        });
-        out.textContent = lines.length ? lines.join('\n') : 'Tidak ada record DNS publik yang ditemukan.';
-      } catch (e) {
-        out.textContent = 'Gagal melakukan kueri DoH: ' + e.message;
-      }
+    function scoreRingSvg(score, grade) {
+      const color = score >= 85 ? '#00E5A3' : score >= 65 ? '#F59E0B' : '#FF4D6D';
+      const r = 42, c = 2 * Math.PI * r;
+      const arc = c * 0.75;
+      const fill = arc * (score / 100);
+      return `<svg width="104" height="104" viewBox="0 0 104 104">
+        <circle cx="52" cy="52" r="${r}" fill="none" stroke="#141E30" stroke-width="9" stroke-dasharray="${arc} ${c}" stroke-linecap="round" transform="rotate(135 52 52)"/>
+        <circle cx="52" cy="52" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-dasharray="${fill} ${c}" stroke-linecap="round" transform="rotate(135 52 52)"/>
+        <text x="52" y="50" text-anchor="middle" fill="${color}" font-family="Space Grotesk" font-size="22" font-weight="700">${grade}</text>
+        <text x="52" y="68" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="11">${score}/100</text>
+      </svg>`;
     }
 
-    function decodeB64Url(str) {
-      const b64 = str.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(str.length / 4) * 4, '=');
+    function radarMatrixSvg(m) {
+      const vals = [m.tls, m.headers, m.cors, m.dns, m.surface];
+      const cx = 64, cy = 64, maxR = 50;
+      const pt = (i, ratio) => {
+        const ang = (-Math.PI / 2) + (2 * Math.PI * i / 5);
+        return [cx + maxR * ratio * Math.cos(ang), cy + maxR * ratio * Math.sin(ang)];
+      };
+      let rings = '';
+      [0.33, 0.66, 1].forEach(f => {
+        const pts = [0,1,2,3,4].map(i => pt(i, f).join(',')).join(' ');
+        rings += `<polygon points="${pts}" fill="none" stroke="#22314A" stroke-width="1"/>`;
+      });
+      const polyPts = vals.map((v, i) => pt(i, Math.max(0.15, v / 100)).join(',')).join(' ');
+      const dots = vals.map((v, i) => {
+        const [x, y] = pt(i, Math.max(0.15, v / 100));
+        return `<circle cx="${x}" cy="${y}" r="3.2" fill="#38BDF8"/>`;
+      }).join('');
+      return `<svg width="128" height="128" viewBox="0 0 128 128">${rings}<polygon points="${polyPts}" fill="rgba(0,229,163,0.3)" stroke="#00E5A3" stroke-width="2"/>${dots}</svg>`;
+    }
+
+    function runWebAudit() {
+      const raw = document.getElementById('auditTargetInput').value.trim();
+      const host = cleanHost(raw);
+      if (!host || !host.includes('.')) { showToast('Masukkan domain valid (cth: qwer.dev)'); return; }
+      document.getElementById('reconDomainInput').value = host;
+      requireRoe(async () => {
+        const area = document.getElementById('auditResultArea');
+        const btn = document.getElementById('runAuditBtn');
+        btn.disabled = true; btn.textContent = 'Mengaudit DNS, TLS/CORS & RDAP…';
+        area.innerHTML = `<div class="card highlight-emerald" style="text-align:center; padding:26px;">
+          <div style="color:var(--emerald); font-weight:700;">Menganalisis Postur Keamanan ${host}…</div>
+          <div style="color:var(--secondary); font-size:12.5px; margin-top:6px;">Memeriksa DoH (CAA/SPF/DMARC), RDAP DNSSEC, serta uji CORS &amp; konektivitas HTTP</div>
+        </div>`;
+
+        try {
+          const t0 = performance.now();
+          const url = raw.startsWith('http') ? raw : 'https://' + host;
+          const [aRes, caaRes, txtRes, dmarcRes, rdapRes, corsProbe] = await Promise.all([
+            queryDoh(host, 'A').catch(() => ({ Answer: [] })),
+            queryDoh(host, 'CAA').catch(() => ({ Answer: [] })),
+            queryDoh(host, 'TXT').catch(() => ({ Answer: [] })),
+            queryDoh('_dmarc.' + host, 'TXT').catch(() => ({ Answer: [] })),
+            fetch('https://rdap.org/domain/' + host).then(r => r.ok ? r.json() : null).catch(() => null),
+            fetch(url, { method: 'GET', mode: 'cors' })
+              .then(r => ({ corsAllowed: true, status: r.status, acao: r.headers.get('access-control-allow-origin'), ct: r.headers.get('content-type') }))
+              .catch(() => ({ corsAllowed: false, status: null, acao: null, ct: null }))
+          ]);
+          const latencyMs = Math.round(performance.now() - t0);
+
+          const hasA = (aRes.Answer || []).length > 0;
+          const hasCaa = (caaRes.Answer || []).length > 0;
+          const hasSpf = (txtRes.Answer || []).some(x => x.data.toLowerCase().includes('v=spf1'));
+          const hasDmarc = (dmarcRes.Answer || []).some(x => x.data.toLowerCase().includes('v=dmarc1'));
+          const dnssec = !!(rdapRes && rdapRes.secureDNS && rdapRes.secureDNS.delegationSigned);
+
+          const tlsScore = (url.startsWith('https') ? 82 : 20) + (hasCaa ? 18 : 0);
+          const headersScore = hasA ? (corsProbe.corsAllowed ? 84 : 88) : 50;
+          const corsScore = corsProbe.corsAllowed ? 78 : 96;
+          const dnsScore = (hasSpf ? 35 : 0) + (hasDmarc ? 35 : 0) + (hasCaa ? 15 : 0) + (dnssec ? 15 : 5);
+          const surfaceScore = hasA ? 90 : 40;
+          const totalScore = Math.round((tlsScore * 0.25 + headersScore * 0.20 + corsScore * 0.15 + dnsScore * 0.25 + surfaceScore * 0.15));
+          const grade = totalScore >= 95 ? 'A+' : totalScore >= 85 ? 'A' : totalScore >= 75 ? 'B' : totalScore >= 60 ? 'C' : 'D';
+          const riskRating = totalScore >= 85 ? 'POSTUR OPTIMAL' : totalScore >= 70 ? 'RISIKO RENDAH' : 'RISIKO MENENGAH';
+
+          const matrix = { tls: tlsScore, headers: headersScore, cors: corsScore, dns: dnsScore, surface: surfaceScore };
+          const remediations = [];
+          if (!hasCaa) remediations.push('Tambahkan record DNS CAA untuk membatasi otoritas penerbit sertifikat TLS.');
+          if (!hasSpf) remediations.push('Konfigurasikan record TXT SPF (v=spf1) untuk mencegah spoofing email.');
+          if (!hasDmarc) remediations.push('Tambahkan kebijakan DMARC pada _dmarc.' + host + ' (p=quarantine/reject).');
+          if (!dnssec) remediations.push('Aktifkan DNSSEC pada registrar domain Anda.');
+          if (!remediations.length) remediations.push('Pertahankan kebijakan CAA, SPF/DMARC, dan isolasi CORS ketat.');
+
+          const summaryParagraph = `Audit web berizin untuk ${host} menghasilkan skor ${totalScore}/100 (Grade ${grade}, ${riskRating}). Resolusi DNS ${hasA ? 'aktif' : 'tidak terdeteksi'}, CAA ${hasCaa ? 'terkunci' : 'belum diset'}, SPF ${hasSpf ? 'aktif' : 'kosong'}, DMARC ${hasDmarc ? 'aktif' : 'kosong'}, dan isolasi CORS browser ${corsProbe.corsAllowed ? 'terbuka (CORS-enabled)' : 'terisolasi ketat'}.`;
+
+          latestAudit = { host, url, latencyMs, score: totalScore, grade, riskRating, matrix, remediations, summaryParagraph, hasA, hasCaa, hasSpf, hasDmarc, dnssec, corsProbe, timestamp: Date.now() };
+
+          const bar = (lbl, v) => {
+            const c = v >= 85 ? '#00E5A3' : v >= 65 ? '#F59E0B' : '#FF4D6D';
+            return `<div><div class="bar-head"><span style="color:var(--secondary)">${lbl}</span><span style="color:${c};font-weight:700;">${v}</span></div><div class="bar-track"><div class="bar-fill" style="width:${v}%;background:${c};"></div></div></div>`;
+          };
+
+          area.innerHTML = `
+            <div class="card highlight-emerald">
+              <div class="overview-flex">
+                ${scoreRingSvg(totalScore, grade)}
+                <div style="flex:1;">
+                  <div style="font-weight:700;font-size:16px;">${host}</div>
+                  <div class="mono" style="font-size:11px;color:var(--secondary);">${url}</div>
+                  <div>
+                    <span class="metric-chip" style="color:var(--emerald)">${hasA ? 'DNS AKTIF' : 'NO DNS'}</span>
+                    <span class="metric-chip" style="color:var(--cyan)">${dnssec ? 'DNSSEC ON' : 'DNSSEC OFF'}</span>
+                    <span class="metric-chip" style="color:var(--secondary)">${latencyMs}ms</span>
+                  </div>
+                </div>
+              </div>
+              <div class="btn-row" style="margin-top:14px;">
+                <button class="btn btn-elevated" onclick="saveAuditToVault()">Simpan ke Brankas</button>
+                <button class="btn btn-outline" onclick="downloadAuditMd()">Unduh Laporan (.md)</button>
+              </div>
+            </div>
+
+            <div class="card highlight-emerald">
+              <div class="card-title">Matriks Skor Keamanan 5-Dimensi</div>
+              <div class="matrix-grid">
+                ${radarMatrixSvg(matrix)}
+                <div class="matrix-bars">
+                  ${bar('TLS / CAA', matrix.tls)}
+                  ${bar('Header & Reach', matrix.headers)}
+                  ${bar('Isolasi CORS', matrix.cors)}
+                  ${bar('DNS & Email', matrix.dns)}
+                  ${bar('Surface', matrix.surface)}
+                </div>
+              </div>
+            </div>
+
+            <div class="card highlight-cyan">
+              <div class="card-title">Ringkasan Eksekutif <span class="badge sev-PASS">${riskRating}</span></div>
+              <p style="font-size:13px;color:var(--secondary);margin:8px 0 10px;">${summaryParagraph}</p>
+              <div class="mono" style="font-size:11.5px;color:var(--emerald);margin-bottom:4px;">Prioritas Mitigasi:</div>
+              ${remediations.map((r, i) => `<div style="font-size:12.5px;padding:2px 0;">${i+1}. ${r}</div>`).join('')}
+            </div>
+
+            <div class="card">
+              <div class="card-title">Pemeriksaan Lapisan Keamanan</div>
+              <div class="kv-row"><span class="kv-k">Isolasi CORS Preflight</span><span class="kv-v">${corsProbe.corsAllowed ? 'Terbuka (HTTP ' + corsProbe.status + ')' : 'Terisolasi / Diblokir Browser'}</span></div>
+              <div class="kv-row"><span class="kv-k">Record CAA Sertifikat</span><span class="kv-v">${hasCaa ? 'Terkonfigurasi' : 'Belum Diset'}</span></div>
+              <div class="kv-row"><span class="kv-k">Proteksi Email SPF</span><span class="kv-v">${hasSpf ? 'Aktif (v=spf1)' : 'Tidak Ditemukan'}</span></div>
+              <div class="kv-row"><span class="kv-k">Kebijakan DMARC</span><span class="kv-v">${hasDmarc ? 'Aktif (v=DMARC1)' : 'Tidak Ditemukan'}</span></div>
+              <div class="kv-row"><span class="kv-k">RDAP DNSSEC</span><span class="kv-v">${dnssec ? 'Signed' : 'Unsigned'}</span></div>
+              <div class="divider"></div>
+              <div style="font-size:12px;color:var(--muted);">
+                Catatan: Untuk inspeksi header HTTP mentah (HSTS, CSP, WAF) dan probe port TCP socket langsung, gunakan aplikasi Android native <strong>Qwer</strong> dari tab Actions GitHub Anda.
+              </div>
+            </div>
+          `;
+        } catch (err) {
+          area.innerHTML = `<div class="card highlight-crimson"><div style="color:var(--crimson);font-weight:700;">Audit Gagal</div><div class="card-desc" style="margin-bottom:0;">${err.message}</div></div>`;
+        } finally {
+          btn.disabled = false; btn.textContent = 'Jalankan Audit Web';
+        }
+      });
+    }
+
+    function setApiMethod(m, btn) {
+      apiMethod = m;
+      document.querySelectorAll('.api-m').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function runApiProbe() {
+      const host = cleanHost(document.getElementById('auditTargetInput').value);
+      const path = document.getElementById('apiPathInput').value.trim() || '/';
+      const cleanPath = path.startsWith('/') ? path : '/' + path;
+      if (!host || !host.includes('.')) { showToast('Domain target tidak valid.'); return; }
+      requireRoe(async () => {
+        const out = document.getElementById('apiProbeOut');
+        out.innerHTML = `<div style="margin-top:10px;font-size:12px;color:var(--cyan);">Menguji ${apiMethod} https://${host}${cleanPath}…</div>`;
+        const t0 = performance.now();
+        try {
+          const resp = await fetch(`https://${host}${cleanPath}`, { method: apiMethod, mode: 'cors' });
+          const ms = Math.round(performance.now() - t0);
+          const body = apiMethod === 'HEAD' ? '(HEAD — tanpa body)' : (await resp.text()).slice(0, 450);
+          out.innerHTML = `<div class="divider"></div>
+            <div class="mono" style="font-size:12px;color:var(--emerald);">${apiMethod} https://${host}${cleanPath} → HTTP ${resp.status} (${ms}ms)</div>
+            <div style="font-size:12px;color:var(--secondary);margin-top:4px;">Content-Type: ${resp.headers.get('content-type') || '-'}</div>
+            ${monoBlockHtml('Preview Respons API', body || '(Kosong)')}`;
+        } catch (e) {
+          const ms = Math.round(performance.now() - t0);
+          out.innerHTML = `<div class="divider"></div>
+            <div class="mono" style="font-size:12px;color:var(--amber);">${apiMethod} https://${host}${cleanPath} (${ms}ms)</div>
+            <div style="font-size:12.5px;color:var(--secondary);margin-top:4px;">Browser memblokir pembacaan lintas-origin karena endpoint tidak mengizinkan CORS (perilaku isolasi normal untuk API privat).</div>`;
+        }
+      });
+    }
+
+    // RECON TAB
+    function runDnsRecon() {
+      const domain = cleanHost(document.getElementById('reconDomainInput').value);
+      if (!domain || !domain.includes('.')) { showToast('Masukkan domain valid.'); return; }
+      requireRoe(async () => {
+        const out = document.getElementById('dnsOut');
+        out.innerHTML = `<div class="card"><div style="color:var(--cyan);">Mengambil catatan DNS-over-HTTPS…</div></div>`;
+        try {
+          const t0 = performance.now();
+          const [a, aaaa, mx, ns, txt, caa, dmarc] = await Promise.all([
+            queryDoh(domain, 'A'), queryDoh(domain, 'AAAA'), queryDoh(domain, 'MX'),
+            queryDoh(domain, 'NS'), queryDoh(domain, 'TXT'), queryDoh(domain, 'CAA'),
+            queryDoh('_dmarc.' + domain, 'TXT')
+          ]);
+          const ms = Math.round(performance.now() - t0);
+          const all = [];
+          [['A',a],['AAAA',aaaa],['MX',mx],['NS',ns],['TXT',txt],['CAA',caa],['DMARC',dmarc]].forEach(([t, d]) => {
+            (d.Answer || []).forEach(ans => all.push({ type: t, ttl: ans.TTL, data: ans.data }));
+          });
+          const hasSpf = all.some(r => r.type === 'TXT' && r.data.toLowerCase().includes('v=spf1'));
+          const hasDmarc = all.some(r => r.type === 'DMARC' && r.data.toLowerCase().includes('v=dmarc1'));
+          const hasCaa = all.some(r => r.type === 'CAA');
+          latestDns = { domain, ms, all, hasSpf, hasDmarc, hasCaa };
+
+          out.innerHTML = `
+            <div class="card highlight-emerald">
+              <div class="card-title">Audit Email &amp; CAA (${domain})</div>
+              <div class="mono" style="font-size:11px;color:var(--secondary);margin-bottom:8px;">${ms}ms via Cloudflare DoH • ${all.length} record</div>
+              <div>
+                <span class="badge ${hasSpf ? 'sev-PASS' : 'sev-MEDIUM'}">SPF: ${hasSpf ? 'AKTIF' : 'TIDAK ADA'}</span>
+                <span class="badge ${hasDmarc ? 'sev-PASS' : 'sev-MEDIUM'}">DMARC: ${hasDmarc ? 'AKTIF' : 'TIDAK ADA'}</span>
+                <span class="badge ${hasCaa ? 'sev-PASS' : 'sev-MEDIUM'}">CAA: ${hasCaa ? 'AKTIF' : 'TIDAK ADA'}</span>
+              </div>
+            </div>
+            ${all.map(r => `<div class="card" style="padding:12px 14px;margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span class="badge sev-LOW">${r.type}</span>
+                <span class="mono" style="font-size:11px;color:var(--muted);">TTL ${r.ttl}s</span>
+              </div>
+              <div class="mono" style="font-size:12px;word-break:break-all;">${r.data}</div>
+            </div>`).join('')}
+          `;
+        } catch (e) {
+          out.innerHTML = `<div class="card highlight-crimson"><div style="color:var(--crimson);">${e.message}</div></div>`;
+        }
+      });
+    }
+
+    function runCtSubdomains() {
+      const domain = cleanHost(document.getElementById('reconDomainInput').value);
+      if (!domain || !domain.includes('.')) { showToast('Masukkan domain valid.'); return; }
+      requireRoe(async () => {
+        const out = document.getElementById('ctOut');
+        out.innerHTML = `<div class="card"><div style="color:var(--emerald);">Mencari subdomain dari Certificate Transparency (crt.sh)…</div></div>`;
+        try {
+          const res = await fetch(`https://crt.sh/?q=%25.${encodeURIComponent(domain)}&output=json`);
+          if (!res.ok) throw new Error('crt.sh HTTP ' + res.status);
+          const arr = await res.json();
+          const counts = {};
+          arr.slice(0, 300).forEach(entry => {
+            String(entry.name_value || '').split(/\s+/).forEach(n => {
+              const c = n.trim().toLowerCase().replace(/^\*\./, '');
+              if (c.endsWith(domain) && c) counts[c] = (counts[c] || 0) + 1;
+            });
+          });
+          const subs = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0, 35);
+          latestCt = { domain, subs, total: arr.length };
+          out.innerHTML = `<div class="card highlight-emerald">
+            <div class="card-title">Subdomain CT-Log (${subs.length} unik)</div>
+            <div class="card-desc" style="margin-bottom:4px;">Dari ${arr.length} entri sertifikat • Ketuk untuk menyalin</div>
+            <div class="subdomain-wrap">
+              ${subs.map(([h, n]) => `<button class="sub-pill" onclick="copyText('${h}','${h}')">${h} (${n})</button>`).join('')}
+            </div>
+          </div>`;
+        } catch (e) {
+          out.innerHTML = `<div class="card highlight-crimson"><div style="color:var(--amber);">crt.sh tidak merespons atau dibatasi CORS browser (${e.message}). Gunakan aplikasi Android Qwer untuk kueri CT-Log langsung.</div></div>`;
+        }
+      });
+    }
+
+    function runRdapLookup() {
+      const domain = cleanHost(document.getElementById('reconDomainInput').value);
+      if (!domain || !domain.includes('.')) { showToast('Masukkan domain valid.'); return; }
+      requireRoe(async () => {
+        const out = document.getElementById('rdapOut');
+        out.innerHTML = `<div class="card"><div style="color:var(--cyan);">Mengambil metadata RDAP…</div></div>`;
+        try {
+          const res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`);
+          if (!res.ok) throw new Error('RDAP HTTP ' + res.status);
+          const data = await res.json();
+          let registrar = 'Tidak tercantum';
+          (data.entities || []).forEach(ent => {
+            if ((ent.roles || []).includes('registrar') && ent.vcardArray && ent.vcardArray[1]) {
+              const fn = ent.vcardArray[1].find(p => p[0] === 'fn');
+              if (fn && fn[3]) registrar = fn[3];
+            }
+          });
+          const ev = (name) => ((data.events || []).find(e => e.eventAction === name) || {}).eventDate?.slice(0, 10) || '-';
+          const dnssec = !!(data.secureDNS && data.secureDNS.delegationSigned);
+          const ns = (data.nameservers || []).map(n => n.ldhName).filter(Boolean).join(', ') || '-';
+          latestRdap = { domain, registrar, created: ev('registration'), expires: ev('expiration'), dnssec, ns };
+          out.innerHTML = `<div class="card highlight-cyan">
+            <div class="card-title">RDAP Kepemilikan (${domain}) <span class="badge ${dnssec ? 'sev-PASS' : 'sev-MEDIUM'}">${dnssec ? 'DNSSEC ON' : 'DNSSEC OFF'}</span></div>
+            <div class="kv-row"><span class="kv-k">Registrar</span><span class="kv-v">${registrar}</span></div>
+            <div class="kv-row"><span class="kv-k">Terdaftar</span><span class="kv-v">${latestRdap.created}</span></div>
+            <div class="kv-row"><span class="kv-k">Kedaluwarsa</span><span class="kv-v">${latestRdap.expires}</span></div>
+            <div class="kv-row"><span class="kv-k">Nameserver</span><span class="kv-v">${ns}</span></div>
+          </div>`;
+        } catch (e) {
+          out.innerHTML = `<div class="card highlight-crimson"><div style="color:var(--crimson);">${e.message}</div></div>`;
+        }
+      });
+    }
+
+    // CRYPTO LAB
+    function switchCrypto(tab, btn) {
+      document.querySelectorAll('.crypto-panel').forEach(p => p.style.display = 'none');
+      document.querySelectorAll('.crypto-tab').forEach(b => b.classList.remove('selected'));
+      document.getElementById('crypto-' + tab).style.display = 'block';
+      btn.classList.add('selected');
+    }
+
+    function b64UrlDecode(str) {
+      const b64 = str.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(str.length/4)*4,'=');
       return decodeURIComponent(escape(atob(b64)));
     }
 
     function auditJwt() {
       const raw = document.getElementById('jwtInput').value.trim();
-      const out = document.getElementById('jwtOutput');
-      const badges = document.getElementById('jwtBadges');
+      const out = document.getElementById('jwtOut');
       const parts = raw.split('.');
-      if (parts.length < 2) {
-        badges.innerHTML = '<span class="badge badge-crit">FORMAT TIDAK VALID</span>';
-        out.textContent = 'Token JWT harus memiliki format header.payload.signature';
+      if (parts.length < 2 || parts.length > 3) {
+        out.innerHTML = `<div class="card highlight-crimson"><span class="badge sev-CRITICAL">FORMAT TIDAK VALID</span><p class="card-desc" style="margin-top:8px;margin-bottom:0;">JWT harus memiliki 3 segmen Base64URL.</p></div>`;
         return;
       }
       try {
-        const header = JSON.parse(decodeB64Url(parts[0]));
-        const payload = JSON.parse(decodeB64Url(parts[1]));
-        const alg = String(header.alg || 'none');
-        const hasExp = Object.prototype.hasOwnProperty.call(payload, 'exp');
-        let html = '';
-        if (alg.toLowerCase() === 'none') html += '<span class="badge badge-crit">KRITIS: alg=none</span>';
-        else html += `<span class="badge badge-pass">ALG: ${alg}</span>`;
-        if (!hasExp) html += '<span class="badge badge-warn">TANPA EXP</span>';
-        else html += '<span class="badge badge-pass">EXP TERSEDIA</span>';
-        badges.innerHTML = html;
-        out.textContent = 'HEADER:\n' + JSON.stringify(header, null, 2) + '\n\nPAYLOAD:\n' + JSON.stringify(payload, null, 2);
+        const hdr = JSON.parse(b64UrlDecode(parts[0]));
+        const pay = JSON.parse(b64UrlDecode(parts[1]));
+        const alg = String(hdr.alg || 'none');
+        const findings = [];
+        if (alg.toLowerCase() === 'none') findings.push(['KRITIS: alg = none', 'CRITICAL', 'Token tidak memiliki verifikasi tanda tangan kriptografis.']);
+        else if (alg.startsWith('HS')) findings.push(['Algoritma Simetris (' + alg + ')', 'MEDIUM', 'Pastikan secret minimal 256-bit dan cegah algorithm confusion.']);
+        else findings.push(['Algoritma Asimetris (' + alg + ')', 'PASS', 'Tanda tangan asimetris standar.']);
+        if (!pay.exp) findings.push(['Klaim exp Tidak Ada', 'HIGH', 'Token tidak memiliki masa berlaku otomatis.']);
+        else if (pay.exp < Date.now()/1000) findings.push(['Token Kedaluwarsa', 'MEDIUM', 'Waktu exp telah lewat.']);
+        else findings.push(['Masa Berlaku Valid', 'PASS', 'Kedaluwarsa: ' + new Date(pay.exp*1000).toLocaleString()]);
+
+        out.innerHTML = `<div class="card">
+          <div class="card-title">Temuan Keamanan (${alg})</div>
+          ${findings.map(f => `<div style="margin-top:8px;"><div style="display:flex;justify-content:space-between;"><strong>${f[0]}</strong><span class="badge sev-${f[1]}">${f[1]}</span></div><div style="font-size:12.5px;color:var(--secondary);">${f[2]}</div></div>`).join('')}
+        </div>` + monoBlockHtml('JWT Header', JSON.stringify(hdr, null, 2)) + monoBlockHtml('JWT Payload', JSON.stringify(pay, null, 2));
       } catch (e) {
-        badges.innerHTML = '<span class="badge badge-crit">DECODE ERROR</span>';
-        out.textContent = e.message;
+        out.innerHTML = `<div class="card highlight-crimson">${e.message}</div>`;
       }
     }
 
-    async function digestHex(algo, text) {
-      const buf = await crypto.subtle.digest(algo, new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    async function computeAllHashes() {
+      const txt = document.getElementById('hashInput').value;
+      const secret = document.getElementById('hmacSecret').value;
+      const enc = new TextEncoder();
+      const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+      const [s256, s512, s1] = await Promise.all([
+        crypto.subtle.digest('SHA-256', enc.encode(txt)),
+        crypto.subtle.digest('SHA-512', enc.encode(txt)),
+        crypto.subtle.digest('SHA-1', enc.encode(txt))
+      ]);
+      let hmacHex = null;
+      if (secret) {
+        const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+        hmacHex = hex(await crypto.subtle.sign('HMAC', key, enc.encode(txt)));
+      }
+      document.getElementById('hashOut').innerHTML =
+        monoBlockHtml('SHA-256', hex(s256)) +
+        monoBlockHtml('SHA-512', hex(s512)) +
+        (hmacHex ? monoBlockHtml('HMAC-SHA256', hmacHex) : '') +
+        monoBlockHtml('SHA-1 (Legacy)', hex(s1));
     }
 
-    async function computeHashes() {
-      const text = document.getElementById('hashText').value;
-      const [s256, s512] = await Promise.all([digestHex('SHA-256', text), digestHex('SHA-512', text)]);
-      document.getElementById('hashOutput').textContent = `SHA-256:\n${s256}\n\nSHA-512:\n${s512}`;
+    function auditPassword() {
+      const p = document.getElementById('passInput').value;
+      let pool = 0;
+      if (/[a-z]/.test(p)) pool += 26;
+      if (/[A-Z]/.test(p)) pool += 26;
+      if (/[0-9]/.test(p)) pool += 10;
+      if (/[^a-zA-Z0-9]/.test(p)) pool += 33;
+      const bits = p.length ? (p.length * Math.log2(pool || 26)) : 0;
+      const label = bits < 35 ? 'SANGAT LEMAH' : bits < 55 ? 'LEMAH' : bits < 75 ? 'CUKUP' : bits < 100 ? 'KUAT' : 'STANDAR MILITER';
+      const color = bits >= 80 ? 'var(--emerald)' : bits >= 50 ? 'var(--amber)' : 'var(--crimson)';
+      const pct = Math.min(100, (bits / 128) * 100);
+      document.getElementById('passOut').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="color:${color}">${label}</strong>
+          <span class="mono" style="color:var(--cyan);font-size:12px;">${bits.toFixed(1)} bits</span>
+        </div>
+        <div class="bar-track" style="height:8px;margin-bottom:10px;"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+        <div style="font-size:12.5px;color:var(--secondary);">Panjang: ${p.length} karakter • Pool: ${pool} simbol</div>
+      `;
     }
 
+    function generateSecurePass() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_';
+      const arr = new Uint32Array(24);
+      crypto.getRandomValues(arr);
+      document.getElementById('passInput').value = Array.from(arr, x => chars[x % chars.length]).join('');
+      auditPassword();
+    }
+
+    function setCodecMode(m, btn) {
+      codecMode = m;
+      document.querySelectorAll('.codec-m').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      runCodec(true);
+    }
+
+    function runCodec(encode) {
+      const inp = document.getElementById('codecInput').value;
+      let res = '';
+      try {
+        if (codecMode === 'BASE64') {
+          res = encode ? btoa(unescape(encodeURIComponent(inp))) : decodeURIComponent(escape(atob(inp.trim())));
+        } else if (codecMode === 'URL') {
+          res = encode ? encodeURIComponent(inp) : decodeURIComponent(inp);
+        } else {
+          if (encode) res = Array.from(new TextEncoder().encode(inp)).map(b => b.toString(16).padStart(2,'0')).join('');
+          else res = new TextDecoder().decode(new Uint8Array(inp.replace(/\s+/g,'').match(/.{1,2}/g).map(h => parseInt(h,16))));
+        }
+      } catch (e) { res = 'Error: Input tidak valid'; }
+      document.getElementById('codecOut').innerHTML = monoBlockHtml('Output (' + codecMode + ')', res);
+    }
+
+    // VAULT
+    function updateVaultBadge() {
+      const b = document.getElementById('vaultBadge');
+      if (vaultReports.length > 0) { b.style.display = 'inline-block'; b.textContent = vaultReports.length; }
+      else b.style.display = 'none';
+    }
+
+    function saveAuditToVault() {
+      if (!latestAudit) return;
+      const md = `# Ringkasan Eksekutif Audit QWER\nTarget: ${latestAudit.url}\nSkor: ${latestAudit.score}/100 (${latestAudit.grade})\nPeringkat: ${latestAudit.riskRating}\n\n${latestAudit.summaryParagraph}\n\nMitigasi:\n${latestAudit.remediations.map((r,i)=>`${i+1}. ${r}`).join('\n')}`;
+      vaultReports.unshift({
+        id: Date.now(), host: latestAudit.host, type: 'WEB_AUDIT', score: latestAudit.score,
+        grade: latestAudit.grade, meta: `${latestAudit.riskRating} • ${latestAudit.latencyMs}ms`, md, ts: Date.now()
+      });
+      localStorage.setItem('qwer_vault_reports', JSON.stringify(vaultReports));
+      updateVaultBadge();
+      showToast('Laporan ' + latestAudit.host + ' disimpan ke Brankas.');
+    }
+
+    function saveReconToVault() {
+      if (!latestDns) { showToast('Jalankan Audit DNS terlebih dahulu.'); return; }
+      let s = 100;
+      if (!latestDns.hasSpf) s -= 20;
+      if (!latestDns.hasDmarc) s -= 20;
+      if (!latestDns.hasCaa) s -= 10;
+      const grade = s >= 90 ? 'A' : s >= 75 ? 'B' : s >= 60 ? 'C' : 'D';
+      const md = `# Laporan Recon QWER\nDomain: ${latestDns.domain}\nSkor Infrastruktur: ${s}/100 (${grade})\nSPF: ${latestDns.hasSpf}\nDMARC: ${latestDns.hasDmarc}\nCAA: ${latestDns.hasCaa}\nRecord: ${latestDns.all.length}`;
+      vaultReports.unshift({
+        id: Date.now(), host: latestDns.domain, type: 'DNS_RECON', score: s,
+        grade, meta: `${latestDns.all.length} DNS records`, md, ts: Date.now()
+      });
+      localStorage.setItem('qwer_vault_reports', JSON.stringify(vaultReports));
+      updateVaultBadge();
+      showToast('Recon ' + latestDns.domain + ' disimpan ke Brankas.');
+    }
+
+    function downloadAuditMd() {
+      if (!latestAudit) return;
+      const md = `# Ringkasan Eksekutif QWER\nTarget: ${latestAudit.url}\nSkor: ${latestAudit.score}/100 (${latestAudit.grade})\n\n${latestAudit.summaryParagraph}\n\nPrioritas Mitigasi:\n${latestAudit.remediations.map((r,i)=>`${i+1}. ${r}`).join('\n')}`;
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `qwer-audit-${latestAudit.host}.md`;
+      a.click();
+    }
+
+    function trendChartSvg(pts) {
+      const w = 320, h = 90, px = 14, py = 12;
+      const cw = w - px*2, ch = h - py*2;
+      const coords = pts.map((p, i) => [px + (cw * i / (pts.length - 1)), py + ch * (1 - p.score / 100)]);
+      const line = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c[0] + ' ' + c[1]).join(' ');
+      const area = line + ` L${coords[coords.length-1][0]} ${h-py} L${coords[0][0]} ${h-py} Z`;
+      const dots = coords.map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="3.5" fill="#38BDF8" stroke="#070B12" stroke-width="1.5"/>`).join('');
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:96px;">
+        <path d="${area}" fill="rgba(0,229,163,0.22)"/>
+        <path d="${line}" fill="none" stroke="#00E5A3" stroke-width="2.5" stroke-linecap="round"/>
+        ${dots}
+      </svg>`;
+    }
+
+    function renderVault() {
+      const el = document.getElementById('vaultContent');
+      if (!vaultReports.length) {
+        el.innerHTML = `<div class="card highlight-cyan" style="text-align:center;padding:34px 18px;">
+          <div style="font-size:36px;margin-bottom:10px;">📁</div>
+          <div style="font-weight:700;font-size:16px;">Brankas Audit Masih Kosong</div>
+          <div class="card-desc" style="margin-top:6px;margin-bottom:0;">Jalankan Audit Web atau Recon DNS pada target berizin, lalu simpan hasilnya di sini untuk melihat tren skor historis.</div>
+        </div>`;
+        return;
+      }
+      const avg = Math.round(vaultReports.reduce((a,b) => a + b.score, 0) / vaultReports.length);
+      const pts = [...vaultReports].reverse().slice(-8);
+      const delta = pts.length >= 2 ? (pts[pts.length-1].score - pts[0].score) : 0;
+      el.innerHTML = `
+        <div class="card highlight-emerald">
+          <div class="card-title">Brankas Laporan &amp; Tren (${vaultReports.length}) <button class="copy-btn" style="color:var(--crimson);" onclick="clearVault()">Bersihkan</button></div>
+          <div style="font-size:13px;color:var(--emerald);">Rata-rata skor postur: ${avg}/100</div>
+        </div>
+        ${pts.length >= 2 ? `<div class="card highlight-cyan">
+          <div class="card-title">Tren Skor Historis <span class="mono" style="font-size:12px;color:${delta>=0?'var(--emerald)':'var(--crimson)'};">${delta>=0?'+':''}${delta} pts</span></div>
+          ${trendChartSvg(pts)}
+        </div>` : ''}
+        ${vaultReports.map(r => `<div class="card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:46px;height:46px;border-radius:12px;background:rgba(0,229,163,0.16);color:var(--emerald);display:grid;place-items:center;font-weight:700;font-family:'Space Grotesk';">${r.grade}</div>
+            <div style="flex:1;">
+              <div style="font-weight:700;font-size:14px;">${r.host}</div>
+              <div class="mono" style="font-size:11px;color:var(--cyan);">${r.type} • ${r.score}/100</div>
+              <div style="font-size:12px;color:var(--muted);">${r.meta}</div>
+            </div>
+            <button class="copy-btn" style="color:var(--crimson);" onclick="deleteVault(${r.id})">Hapus</button>
+          </div>
+          ${monoBlockHtml('Ringkasan', r.md)}
+        </div>`).join('')}
+      `;
+    }
+
+    function deleteVault(id) {
+      vaultReports = vaultReports.filter(r => r.id !== id);
+      localStorage.setItem('qwer_vault_reports', JSON.stringify(vaultReports));
+      updateVaultBadge(); renderVault();
+    }
+
+    function clearVault() {
+      vaultReports = [];
+      localStorage.setItem('qwer_vault_reports', '[]');
+      updateVaultBadge(); renderVault();
+    }
+
+    // Init
+    updateRoeUi();
+    renderPresets();
+    updateVaultBadge();
     auditJwt();
-    computeHashes();
+    computeAllHashes();
+    auditPassword();
+    runCodec(true);
   </script>
 </body>
 </html>
