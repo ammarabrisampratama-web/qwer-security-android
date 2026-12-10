@@ -324,6 +324,9 @@ fun QwerApp(
                                 onApiPathChanged = viewModel::updateApiPathInput,
                                 onApiMethodSelected = viewModel::selectApiMethod,
                                 onRunApiProbe = viewModel::runApiProbe,
+                                academyXp = academyXp,
+                                rankTitle = viewModel.rankForXp(academyXp),
+                                onOpenAcademy = { navigateTo(ROUTE_ACADEMY) },
                                 onCopied = viewModel::notifyCopied
                             )
                         }

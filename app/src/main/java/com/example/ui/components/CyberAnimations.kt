@@ -81,7 +81,8 @@ fun CyberMatrixGridBackground(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val spacing = 36.dp.toPx()
         val offsetY = gridDrift * spacing
-        val lineColor = CyberCyan.copy(alpha = 0.045f)
+        val lineColor = CyberCyan.copy(alpha = 0.085f)
+        val nodeColor = CyberEmerald.copy(alpha = 0.14f)
 
         var x = 0f
         while (x <= size.width) {
@@ -102,17 +103,26 @@ fun CyberMatrixGridBackground(modifier: Modifier = Modifier) {
                 end = Offset(size.width, y),
                 strokeWidth = 1.dp.toPx()
             )
+            var nx = 0f
+            while (nx <= size.width) {
+                drawCircle(
+                    color = nodeColor,
+                    radius = 1.3.dp.toPx(),
+                    center = Offset(nx, y)
+                )
+                nx += spacing * 2f
+            }
             y += spacing
         }
 
-        // Moving subtle tactical scanline beam
+        // Moving tactical scanline beam
         val beamCenter = scanY * size.height
-        val beamHeight = 140.dp.toPx()
+        val beamHeight = 150.dp.toPx()
         drawRect(
             brush = Brush.verticalGradient(
                 colors = listOf(
                     Color.Transparent,
-                    CyberEmerald.copy(alpha = 0.06f),
+                    CyberEmerald.copy(alpha = 0.11f),
                     Color.Transparent
                 ),
                 startY = beamCenter - beamHeight / 2f,

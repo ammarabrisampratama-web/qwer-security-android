@@ -75,6 +75,7 @@ import com.example.domain.model.HeaderCheckResult
 import com.example.domain.model.ScanUiState
 import com.example.domain.model.Severity
 import com.example.domain.model.WebAuditResult
+import com.example.ui.components.AcademyQuickLaunchBanner
 import com.example.ui.components.CopyableMonoBlock
 import com.example.ui.components.CyberCard
 import com.example.ui.components.LiveTelemetryTerminal
@@ -116,6 +117,9 @@ fun AuditScreen(
     onApiPathChanged: (String) -> Unit,
     onApiMethodSelected: (String) -> Unit,
     onRunApiProbe: () -> Unit,
+    academyXp: Int,
+    rankTitle: String,
+    onOpenAcademy: () -> Unit,
     onCopied: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -130,6 +134,14 @@ fun AuditScreen(
             HeroCommandBanner(
                 isRoeConfirmed = isRoeConfirmed,
                 onToggleRoe = onToggleRoe
+            )
+        }
+
+        item {
+            AcademyQuickLaunchBanner(
+                academyXp = academyXp,
+                rankTitle = rankTitle,
+                onOpenAcademy = onOpenAcademy
             )
         }
 

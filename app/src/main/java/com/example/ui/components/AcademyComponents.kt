@@ -50,6 +50,55 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 
 @Composable
+fun AcademyQuickLaunchBanner(
+    academyXp: Int,
+    rankTitle: String,
+    onOpenAcademy: () -> Unit
+) {
+    CyberCard(highlightColor = CyberEmerald.copy(alpha = 0.55f)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(Icons.Filled.School, contentDescription = null, tint = CyberEmerald)
+                Spacer(modifier = Modifier.width(8.dp))
+                Column {
+                    Text(
+                        text = "Akademi Siber: SD/MI – Kampus",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Detektor Phishing, 5 Misi CTF & Kamus Hacker • $academyXp XP ($rankTitle)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = CyberCyan
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
+                onClick = onOpenAcademy,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CyberEmerald,
+                    contentColor = ObsidianVoid
+                ),
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("open_academy_quick_button")
+            ) {
+                Text("Buka", fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
 fun EducationLevelCard(
     selectedLevel: EducationLevel,
     module: EducationModule,
